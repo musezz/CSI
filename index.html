@@ -584,6 +584,19 @@
   }
 
   .handler-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .handler-link {
+    border: none;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+    text-decoration-color: rgba(0,229,160,0.35);
+    text-underline-offset: 3px;
+  }
+
+  .handler-link:hover { color: var(--accent); }
   .handler-role { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 12px; }
 
   .handler-stats {
@@ -732,7 +745,7 @@
           <div class="panel-body" style="padding:0">
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Item</th><th>Type</th><th>Qty</th><th>Handler</th><th>Time</th></tr></thead>
+                <thead><tr><th>Order Number</th><th>Item</th><th>Type</th><th>Qty</th><th>Handler</th><th>Client Name</th><th>Time</th></tr></thead>
                 <tbody id="recent-logs-tbody"></tbody>
               </table>
             </div>
@@ -747,7 +760,7 @@
         <div class="panel-body" style="padding:0">
           <div class="table-wrap">
             <table>
-              <thead><tr><th>Batch ID</th><th>Item</th><th>Stage</th><th>Handler</th><th>Since</th><th>Status</th></tr></thead>
+                <thead><tr><th>Batch ID</th><th>Item</th><th>Client</th><th>Costing</th><th>Stage</th><th>Handler</th><th>Since</th><th>Status</th></tr></thead>
               <tbody id="pipeline-overview-tbody"></tbody>
             </table>
           </div>
@@ -778,7 +791,7 @@
       <div class="full-panel">
         <div class="table-wrap">
           <table>
-            <thead><tr><th>ID</th><th>Timestamp</th><th>Item / Batch</th><th>Type</th><th>Quantity</th><th>Handler</th><th>Source/Dest</th><th>Notes</th></tr></thead>
+            <thead><tr><th>Order Number</th><th>Timestamp</th><th>Item / Batch</th><th>Type</th><th>Quantity</th><th>Handler</th><th>Client Name</th><th>Notes</th></tr></thead>
             <tbody id="logs-tbody"></tbody>
           </table>
         </div>
@@ -823,7 +836,7 @@
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Batch ID</th><th>Item</th><th>Stage</th><th>Handler</th><th>Started</th><th>Last Updated</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Batch ID</th><th>Item</th><th>Client</th><th>Costing</th><th>Stage</th><th>Handler</th><th>Started</th><th>Last Updated</th><th>Actions</th></tr></thead>
             <tbody id="pipeline-tbody"></tbody>
           </table>
         </div>
@@ -864,6 +877,10 @@
 <div class="modal-overlay" id="logModal">
   <div class="modal">
     <div class="modal-title">📥 Log Food Entry</div>
+    <div class="form-group">
+      <label>Order Number</label>
+      <input type="text" id="log-order-number" placeholder="e.g. ORD-24031">
+    </div>
     <div class="form-row">
       <div class="form-group">
         <label>Type</label>
@@ -895,8 +912,8 @@
       </div>
     </div>
     <div class="form-group">
-      <label>Source / Destination</label>
-      <input type="text" id="log-source" placeholder="Supplier / Department / Location">
+      <label>Client Name</label>
+      <input type="text" id="log-client-name" placeholder="Client / Company Name">
     </div>
     <div class="form-group">
       <label>Notes</label>
@@ -925,6 +942,19 @@
       <div class="form-group">
         <label>Handler</label>
         <select id="samp-handler"></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Client Name</label>
+        <input type="text" id="samp-client" placeholder="e.g. Acme Foods Inc.">
+      </div>
+      <div class="form-group">
+        <label>Costing</label>
+        <select id="samp-costing">
+          <option value="For Costing">For Costing</option>
+          <option value="With Costing">With Costing</option>
+        </select>
       </div>
     </div>
     <div class="form-group">
@@ -998,6 +1028,17 @@
   </div>
 </div>
 
+<!-- HANDLER HISTORY MODAL -->
+<div class="modal-overlay" id="handlerHistoryModal">
+  <div class="modal" style="max-width: 980px; width: min(980px, 92vw)">
+    <div class="modal-title" id="handler-history-title">📜 Handler Entry History</div>
+    <div id="handler-history-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('handlerHistoryModal')">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div class="toast-container" id="toast-container"></div>
 
@@ -1022,20 +1063,23 @@ function init() {
 
   // Seed logs
   const items = ['Tomatoes','Mango Puree','Rice Sacks','Chicken Fillet','Cooking Oil'];
-  const sources = ['Supplier A','Supplier B','Warehouse 1','Production Line','Cold Storage'];
+  const clientNames = ['Supplier A','Supplier B','Warehouse 1','Production Line','Cold Storage'];
   for(let i = 0; i < 8; i++) {
     const h = handlers[i % handlers.length];
     const type = i % 3 === 0 ? 'out' : 'in';
     const ts = new Date(Date.now() - (8-i)*1000*60*15);
-    logs.unshift(createLog(type, items[i%items.length], Math.floor(Math.random()*200)+10, ['kg','units','boxes'][i%3], h.id, sources[i%sources.length], '', ts));
+    const orderNumber = `ORD-${String(i + 1).padStart(4, '0')}`;
+    logs.unshift(createLog(orderNumber, type, items[i%items.length], Math.floor(Math.random()*200)+10, ['kg','units','boxes'][i%3], h.id, clientNames[i%clientNames.length], '', ts));
   }
 
   // Seed batches
   const batchItems = ['Mango Puree','Tomato Sauce','Chicken Fillet','Rice Flour'];
+  const batchClients = ['Prime Harvest Foods','Metro Fresh Market','Green Valley Supplies','Golden Grain Co.'];
+  const batchCosting = ['With Costing','For Costing','With Costing','For Costing'];
   const stages = ['sampling','testing','approved','sampling'];
   for(let i = 0; i < 4; i++) {
     const h = handlers[i % handlers.length];
-    const b = createBatch(batchItems[i], h.id, `BATCH-${String(i+1).padStart(3,'0')}`);
+    const b = createBatch(batchItems[i], h.id, `BATCH-${String(i+1).padStart(3,'0')}`, batchClients[i], batchCosting[i]);
     b.stage = stages[i];
     b.history = [
       { stage: 'received', handler: h.id, time: new Date(Date.now()-1000*60*60*(4-i)), notes: 'Item received and logged.' },
@@ -1070,14 +1114,26 @@ function init() {
 // ======== DATA HELPERS ========
 function genId(prefix) { return prefix + '-' + Date.now().toString(36).toUpperCase(); }
 
-function createLog(type, item, qty, unit, handlerId, source, notes, ts) {
-  return { id: genId('LOG'), type, item, qty, unit, handlerId, source, notes, ts: ts||new Date() };
+function createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes, ts) {
+  return {
+    orderNumber: orderNumber || genId('ORD'),
+    type,
+    item,
+    qty,
+    unit,
+    handlerId,
+    clientName,
+    notes,
+    ts: ts || new Date()
+  };
 }
 
-function createBatch(item, handlerId, batchId) {
+function createBatch(item, handlerId, batchId, clientName, costingMode) {
   return {
     id: batchId || genId('BATCH'),
     item,
+    clientName: clientName || '—',
+    costingMode: costingMode || 'For Costing',
     handlerId,
     stage: 'sampling',
     started: new Date(),
@@ -1143,14 +1199,16 @@ function renderRecentLogs() {
   const tbody = document.getElementById('recent-logs-tbody');
   const recent = logs.slice(0,6);
   document.getElementById('log-count-badge').textContent = logs.length + ' entries';
-  if(!recent.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px">No logs yet</td></tr>'; return; }
+  if(!recent.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px">No logs yet</td></tr>'; return; }
   tbody.innerHTML = recent.map(l => {
     const h = getHandler(l.handlerId);
     return `<tr>
+      <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
       <td><strong style="color:var(--text)">${l.item}</strong></td>
       <td><span class="badge badge-${l.type}">${l.type.toUpperCase()}</span></td>
       <td class="qty-cell">${l.qty} ${l.unit}</td>
-      <td>${h ? h.name : '—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td style="color:var(--text-dim)">${l.clientName || l.source || '—'}</td>
       <td class="id-cell">${fmtTime(l.ts)}</td>
     </tr>`;
   }).join('');
@@ -1158,14 +1216,16 @@ function renderRecentLogs() {
 
 function renderPipelineOverview() {
   const tbody = document.getElementById('pipeline-overview-tbody');
-  if(!batches.length) { tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">No batches</td></tr>'; return; }
+  if(!batches.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">No batches</td></tr>'; return; }
   tbody.innerHTML = batches.map(b => {
     const h = getHandler(b.handlerId);
     return `<tr>
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
+      <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
       <td>${stageBadge(b.stage)}</td>
-      <td>${h ? h.name : '—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
       <td class="id-cell">${fmtRelTime(b.started)}</td>
       <td>${stageBadge(b.stage)}</td>
     </tr>`;
@@ -1188,13 +1248,13 @@ function renderLogs() {
   tbody.innerHTML = filtered.map(l => {
     const h = getHandler(l.handlerId);
     return `<tr>
-      <td class="id-cell">${l.id}</td>
+      <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
       <td class="id-cell">${fmtDateTime(l.ts)}</td>
       <td><strong style="color:var(--text)">${l.item}</strong></td>
       <td><span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span></td>
       <td class="qty-cell">${l.qty} ${l.unit}</td>
-      <td>${h ? `<span style="color:var(--text)">${h.name}</span>` : '—'}</td>
-      <td style="color:var(--text-dim)">${l.source||'—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td style="color:var(--text-dim)">${l.clientName || l.source || '—'}</td>
       <td style="color:var(--text-muted);font-size:12px">${l.notes||'—'}</td>
     </tr>`;
   }).join('');
@@ -1204,14 +1264,16 @@ function renderPipeline() {
   const tbody = document.getElementById('pipeline-tbody');
   const stageF = document.getElementById('pl-filter')?.value||'';
   let filtered = batches.filter(b => !stageF || b.stage === stageF);
-  if(!filtered.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:32px">No batches</td></tr>'; return; }
+  if(!filtered.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:32px">No batches</td></tr>'; return; }
   tbody.innerHTML = filtered.map(b => {
     const h = getHandler(b.handlerId);
     return `<tr>
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
+      <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
       <td>${stageBadge(b.stage)}</td>
-      <td>${h ? h.name : '—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
       <td class="id-cell">${fmtDateTime(b.started)}</td>
       <td class="id-cell">${fmtRelTime(b.updated)}</td>
       <td>
@@ -1231,7 +1293,7 @@ function renderHandlers() {
     const initials = h.name.split(' ').map(n=>n[0]).join('').toUpperCase();
     return `<div class="handler-card">
       <div class="handler-avatar" style="background:${h.color}22;color:${h.color}">${initials}</div>
-      <div class="handler-name">${h.name}</div>
+      <div class="handler-name"><button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button></div>
       <div class="handler-role">${h.role}</div>
       <div class="handler-stats">
         <div>
@@ -1305,6 +1367,44 @@ function viewHistory(batchId) {
   showPage('history', document.querySelector('.nav-btn:nth-child(6)'));
 }
 
+function openHandlerHistory(handlerId) {
+  const handler = getHandler(handlerId);
+  if(!handler) return;
+  const content = document.getElementById('handler-history-content');
+  const title = document.getElementById('handler-history-title');
+  const handlerLogs = logs
+    .filter(l => l.handlerId === handlerId)
+    .sort((a, b) => new Date(b.ts) - new Date(a.ts));
+
+  title.textContent = `📜 ${handler.name} — Entry History`;
+  if(!handlerLogs.length) {
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No log entries yet for this handler</div></div>';
+    openModal('handlerHistoryModal');
+    return;
+  }
+
+  content.innerHTML = `
+    <div class="table-wrap" style="max-height:55vh;overflow:auto">
+      <table>
+        <thead><tr><th>Order Number</th><th>Timestamp</th><th>Item</th><th>Type</th><th>Qty</th><th>Client Name</th><th>Notes</th></tr></thead>
+        <tbody>
+          ${handlerLogs.map(l => `
+            <tr>
+              <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
+              <td class="id-cell">${fmtDateTime(l.ts)}</td>
+              <td><strong style="color:var(--text)">${l.item}</strong></td>
+              <td><span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span></td>
+              <td class="qty-cell">${l.qty} ${l.unit}</td>
+              <td style="color:var(--text-dim)">${l.clientName || '—'}</td>
+              <td style="color:var(--text-muted);font-size:12px">${l.notes || '—'}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>`;
+  openModal('handlerHistoryModal');
+}
+
 // ======== SELECTS ========
 function updateSelects() {
   const selIds = ['log-handler-sel','samp-handler','stage-handler','log-filter-handler'];
@@ -1328,22 +1428,24 @@ function updateSelects() {
 
 // ======== SUBMIT ========
 function submitLog() {
+  const orderNumber = document.getElementById('log-order-number').value.trim();
   const type = document.getElementById('log-type').value;
   const handlerId = document.getElementById('log-handler-sel').value;
   const item = document.getElementById('log-item').value.trim();
   const qty = parseFloat(document.getElementById('log-qty').value);
   const unit = document.getElementById('log-unit').value;
-  const source = document.getElementById('log-source').value.trim();
+  const clientName = document.getElementById('log-client-name').value.trim();
   const notes = document.getElementById('log-notes').value.trim();
-  if(!item || !qty || !handlerId) { toast('error','Fill in all required fields'); return; }
-  const log = createLog(type, item, qty, unit, handlerId, source, notes);
+  if(!orderNumber || !item || !qty || !handlerId) { toast('error','Fill in all required fields'); return; }
+  const log = createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes);
   logs.unshift(log);
   const h = getHandler(handlerId);
   addActivity(type==='in'?'green':'red', `${h?h.name:'?'} logged ${qty} ${unit} of ${item} (${type.toUpperCase()})`, 'Food log');
   closeModal('logModal');
+  document.getElementById('log-order-number').value='';
   document.getElementById('log-item').value='';
   document.getElementById('log-qty').value='';
-  document.getElementById('log-source').value='';
+  document.getElementById('log-client-name').value='';
   document.getElementById('log-notes').value='';
   toast('success', `Logged: ${item} ${type.toUpperCase()}`);
   refreshAll();
@@ -1352,17 +1454,21 @@ function submitLog() {
 function submitSample() {
   const item = document.getElementById('samp-item').value.trim();
   const handlerId = document.getElementById('samp-handler').value;
+  const clientName = document.getElementById('samp-client').value.trim();
+  const costingMode = document.getElementById('samp-costing').value;
   const desc = document.getElementById('samp-desc').value.trim();
   let batchId = document.getElementById('samp-batch').value.trim() || genId('BATCH');
-  if(!item || !handlerId) { toast('error','Fill in all required fields'); return; }
-  const batch = createBatch(item, handlerId, batchId);
+  if(!item || !handlerId || !clientName) { toast('error','Fill in all required fields'); return; }
+  const batch = createBatch(item, handlerId, batchId, clientName, costingMode);
   batch.history[0].notes = desc || 'Sample created.';
   batches.unshift(batch);
   const h = getHandler(handlerId);
-  addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item}`, 'Pipeline');
+  addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline · ${costingMode}`);
   closeModal('sampleModal');
   document.getElementById('samp-item').value='';
   document.getElementById('samp-batch').value='';
+  document.getElementById('samp-client').value='';
+  document.getElementById('samp-costing').value='For Costing';
   document.getElementById('samp-desc').value='';
   toast('success', `Sample created: ${batchId}`);
   refreshAll();
@@ -1488,7 +1594,7 @@ function autoActivity() {
   const item = items[Math.floor(Math.random()*items.length)];
   const qty = Math.floor(Math.random()*150)+5;
   const type = Math.random() > 0.4 ? 'in' : 'out';
-  const log = createLog(type, item, qty, 'kg', h.id, 'Auto-System', 'Auto-generated entry');
+  const log = createLog(genId('ORD'), type, item, qty, 'kg', h.id, 'Auto-System', 'Auto-generated entry');
   logs.unshift(log);
   addActivity(type==='in'?'green':'red', `${h.name} logged ${qty}kg of ${item} (${type.toUpperCase()})`, 'Food log · auto');
   updateStats();
