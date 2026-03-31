@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FoodChain — Food Process Tracker</title>
+<title>Research and Development Department</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -54,10 +54,11 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    font-family: 'Syne', sans-serif;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -0.5px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
   }
 
   .logo-icon {
@@ -100,6 +101,76 @@
     font-family: 'DM Mono', monospace;
     font-size: 13px;
     color: var(--text-dim);
+  }
+
+  .notif-wrap { position: relative; }
+
+  .notif-btn {
+    position: relative;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .notif-btn:hover { background: var(--surface2); }
+
+  .notif-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--surface);
+  }
+
+  .notif-panel {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    width: 340px;
+    max-height: 380px;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    display: none;
+    z-index: 220;
+  }
+
+  .notif-panel.open { display: block; }
+
+  .notif-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notif-item:last-child { border-bottom: none; }
+
+  .notif-title {
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .notif-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
   }
 
   /* LAYOUT */
@@ -496,6 +567,7 @@
   .timeline-dot.rejected { background: var(--red); }
   .timeline-dot.processing { background: var(--orange); }
   .timeline-dot.received { background: var(--accent); }
+  .timeline-dot.pending { background: var(--warn); }
 
   .timeline-card {
     background: var(--surface2);
@@ -668,11 +740,15 @@
 <header>
   <div class="logo">
     <div class="logo-icon">🌿</div>
-    FoodChain
+    Research and Development Department
   </div>
   <div class="header-right">
     <div class="live-badge"><div class="pulse"></div> LIVE</div>
     <div class="clock" id="clock">--:--:--</div>
+    <div class="notif-wrap">
+      <button class="notif-btn" onclick="toggleNotifications()">🔔<span class="notif-count" id="notif-count">0</span></button>
+      <div class="notif-panel" id="notif-panel"></div>
+    </div>
     <button class="btn btn-primary btn-sm" onclick="openModal('logModal')">+ Log Entry</button>
   </div>
 </header>
@@ -702,7 +778,7 @@
         <button class="btn btn-ghost" onclick="refreshDashboard()">↻ Refresh</button>
       </div>
 
-      <div class="stats-grid">
+      <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr)">
         <div class="stat-card green">
           <div class="stat-label">Food IN Today</div>
           <div class="stat-value" id="stat-in">0</div>
@@ -722,6 +798,11 @@
           <div class="stat-label">Pending Approval</div>
           <div class="stat-value" id="stat-pending">0</div>
           <div class="stat-delta">awaiting review</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Approved</div>
+          <div class="stat-value" id="stat-approved">0</div>
+          <div class="stat-delta">ready / accepted</div>
         </div>
       </div>
 
@@ -808,7 +889,11 @@
         <button class="btn btn-primary" onclick="openModal('sampleModal')">+ New Sample</button>
       </div>
 
-      <div class="stats-grid" style="grid-template-columns: repeat(3,1fr)">
+      <div class="stats-grid" style="grid-template-columns: repeat(4,1fr)">
+        <div class="stat-card blue">
+          <div class="stat-label">Pending Approval</div>
+          <div class="stat-value" id="pl-pending">0</div>
+        </div>
         <div class="stat-card blue">
           <div class="stat-label">Sampling</div>
           <div class="stat-value" id="pl-sample">0</div>
@@ -828,6 +913,7 @@
           <div class="panel-title">All Batches</div>
           <select id="pl-filter" onchange="renderPipeline()" style="max-width:160px;padding:5px 10px;font-size:12px">
             <option value="">All Stages</option>
+            <option value="pending">Pending Approval</option>
             <option value="sampling">Sampling</option>
             <option value="testing">Testing</option>
             <option value="approved">Approved</option>
@@ -1007,6 +1093,7 @@
     <div class="form-group">
       <label>New Stage</label>
       <select id="stage-select">
+        <option value="pending">Pending Approval</option>
         <option value="sampling">Sampling</option>
         <option value="testing">Testing</option>
         <option value="approved">Approved</option>
@@ -1048,57 +1135,16 @@ let logs = [];
 let batches = [];
 let handlers = [];
 let activity = [];
+let notifications = [];
 let activeBatchId = null;
+const STORAGE_KEY = 'foodchain-live-state-v1';
+const API_STATE_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/state' : '/api/state';
 
 const COLORS = ['#00e5a0','#4d9fff','#ff6b35','#f5c542','#ff4d6d','#a78bfa','#34d399'];
 
 // ======== INIT ========
-function init() {
-  // Seed handlers
-  handlers = [
-    { id: 'H001', name: 'Maria Santos', role: 'Quality Inspector', contact: 'EMP-001', color: COLORS[0] },
-    { id: 'H002', name: 'Juan dela Cruz', role: 'Lab Technician', contact: 'EMP-002', color: COLORS[1] },
-    { id: 'H003', name: 'Rosa Reyes', role: 'Warehouse Staff', contact: 'EMP-003', color: COLORS[2] },
-  ];
-
-  // Seed logs
-  const items = ['Tomatoes','Mango Puree','Rice Sacks','Chicken Fillet','Cooking Oil'];
-  const clientNames = ['Supplier A','Supplier B','Warehouse 1','Production Line','Cold Storage'];
-  for(let i = 0; i < 8; i++) {
-    const h = handlers[i % handlers.length];
-    const type = i % 3 === 0 ? 'out' : 'in';
-    const ts = new Date(Date.now() - (8-i)*1000*60*15);
-    const orderNumber = `ORD-${String(i + 1).padStart(4, '0')}`;
-    logs.unshift(createLog(orderNumber, type, items[i%items.length], Math.floor(Math.random()*200)+10, ['kg','units','boxes'][i%3], h.id, clientNames[i%clientNames.length], '', ts));
-  }
-
-  // Seed batches
-  const batchItems = ['Mango Puree','Tomato Sauce','Chicken Fillet','Rice Flour'];
-  const batchClients = ['Prime Harvest Foods','Metro Fresh Market','Green Valley Supplies','Golden Grain Co.'];
-  const batchCosting = ['With Costing','For Costing','With Costing','For Costing'];
-  const stages = ['sampling','testing','approved','sampling'];
-  for(let i = 0; i < 4; i++) {
-    const h = handlers[i % handlers.length];
-    const b = createBatch(batchItems[i], h.id, `BATCH-${String(i+1).padStart(3,'0')}`, batchClients[i], batchCosting[i]);
-    b.stage = stages[i];
-    b.history = [
-      { stage: 'received', handler: h.id, time: new Date(Date.now()-1000*60*60*(4-i)), notes: 'Item received and logged.' },
-      { stage: 'sampling', handler: handlers[(i+1)%handlers.length].id, time: new Date(Date.now()-1000*60*60*(3-i)), notes: 'Sample collected for testing.' },
-    ];
-    if(stages[i]==='testing'||stages[i]==='approved') {
-      b.history.push({ stage:'testing', handler: handlers[(i+1)%handlers.length].id, time: new Date(Date.now()-1000*60*30), notes:'Lab tests initiated.' });
-    }
-    if(stages[i]==='approved') {
-      b.history.push({ stage:'approved', handler: h.id, time: new Date(Date.now()-1000*60*5), notes:'Passed all quality checks. Approved.' });
-    }
-    batches.push(b);
-  }
-
-  // Initial activity
-  addActivity('green','Maria Santos logged 150kg of Tomatoes (IN)', 'Warehouse receipt');
-  addActivity('blue','Juan dela Cruz started sampling BATCH-001', 'Lab pipeline');
-  addActivity('green','Rosa Reyes logged 80 units of Rice Sacks (IN)', 'Warehouse receipt');
-  addActivity('orange','Batch BATCH-003 moved to Testing stage', 'Quality pipeline');
+async function init() {
+  await loadState();
 
   refreshAll();
 
@@ -1107,8 +1153,70 @@ function init() {
     document.getElementById('clock').textContent = new Date().toLocaleTimeString();
   }, 1000);
 
-  // Auto-activity sim
-  setInterval(autoActivity, 18000);
+}
+
+async function saveState() {
+  const state = {
+    logs,
+    batches,
+    handlers,
+    activity,
+    notifications
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try {
+    await fetch(API_STATE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });
+  } catch(_e) {
+    // Keep local copy when backend is offline.
+  }
+}
+
+function applyState(parsed) {
+  if(!parsed || typeof parsed !== 'object') return;
+  logs = (parsed.logs || []).map(l => ({ ...l, ts: new Date(l.ts) }));
+  batches = (parsed.batches || []).map(b => ({
+    ...b,
+    started: new Date(b.started),
+    updated: new Date(b.updated),
+    history: (b.history || []).map(ev => ({ ...ev, time: new Date(ev.time) }))
+  }));
+  handlers = parsed.handlers || [];
+  activity = (parsed.activity || []).map(a => ({ ...a, time: new Date(a.time) }));
+  notifications = (parsed.notifications || []).map(n => ({ ...n, time: new Date(n.time) }));
+}
+
+function clearStateInMemory() {
+  logs = [];
+  batches = [];
+  handlers = [];
+  activity = [];
+  notifications = [];
+}
+
+async function loadState() {
+  try {
+    const res = await fetch(API_STATE_URL);
+    if(res.ok) {
+      const remoteState = await res.json();
+      applyState(remoteState);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
+      return;
+    }
+  } catch(_e) {
+    // Fall back to local copy.
+  }
+
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return;
+  try {
+    applyState(JSON.parse(raw));
+  } catch(_e) {
+    clearStateInMemory();
+  }
 }
 
 // ======== DATA HELPERS ========
@@ -1135,10 +1243,13 @@ function createBatch(item, handlerId, batchId, clientName, costingMode) {
     clientName: clientName || '—',
     costingMode: costingMode || 'For Costing',
     handlerId,
-    stage: 'sampling',
+    stage: 'pending',
     started: new Date(),
     updated: new Date(),
-    history: [{ stage:'received', handler: handlerId, time: new Date(), notes: 'Initial receipt. Sample queued.' }]
+    history: [
+      { stage:'received', handler: handlerId, time: new Date(), notes: 'Initial receipt. Sample queued.' },
+      { stage:'pending', handler: handlerId, time: new Date(), notes: 'Pending for approval.' }
+    ]
   };
 }
 
@@ -1146,6 +1257,7 @@ function createBatch(item, handlerId, batchId, clientName, costingMode) {
 function refreshAll() {
   updateStats();
   renderActivity();
+  renderNotifications();
   renderRecentLogs();
   renderPipelineOverview();
   renderLogs();
@@ -1166,16 +1278,57 @@ function updateStats() {
   const todayLogs = logs.filter(l => new Date(l.ts).toDateString() === today);
   document.getElementById('stat-in').textContent = todayLogs.filter(l=>l.type==='in').length;
   document.getElementById('stat-out').textContent = todayLogs.filter(l=>l.type==='out').length;
-  document.getElementById('stat-pipeline').textContent = batches.filter(b=>b.stage==='sampling'||b.stage==='testing').length;
-  document.getElementById('stat-pending').textContent = batches.filter(b=>b.stage==='testing').length;
-  document.getElementById('pl-sample').textContent = batches.filter(b=>b.stage==='sampling').length;
+  document.getElementById('stat-pipeline').textContent = batches.filter(b=>b.stage==='pending'||b.stage==='sampling'||b.stage==='testing').length;
+  const pendingCount = batches.filter(b=>b.stage==='pending').length;
+  const samplingCount = batches.filter(b=>b.stage==='sampling').length;
+  const approvedCount = batches.filter(b=>b.stage==='approved').length;
+  document.getElementById('stat-pending').textContent = pendingCount;
+  document.getElementById('stat-approved').textContent = approvedCount;
+  document.getElementById('pl-pending').textContent = pendingCount;
+  document.getElementById('pl-sample').textContent = samplingCount;
   document.getElementById('pl-test').textContent = batches.filter(b=>b.stage==='testing').length;
-  document.getElementById('pl-approved').textContent = batches.filter(b=>b.stage==='approved').length;
+  document.getElementById('pl-approved').textContent = approvedCount;
 }
 
 function addActivity(color, text, meta) {
   activity.unshift({ color, text, meta, time: new Date() });
   if(activity.length > 20) activity.pop();
+}
+
+function pushNotification(title, details) {
+  notifications.unshift({ title, details, time: new Date(), unread: true });
+  if(notifications.length > 50) notifications.pop();
+  renderNotifications();
+}
+
+function renderNotifications() {
+  const panel = document.getElementById('notif-panel');
+  const countEl = document.getElementById('notif-count');
+  if(!panel || !countEl) return;
+  const unread = notifications.filter(n => n.unread).length;
+  countEl.textContent = unread;
+  countEl.style.display = unread ? 'inline-flex' : 'none';
+  if(!notifications.length) {
+    panel.innerHTML = '<div class="notif-item"><div class="notif-title">No notifications yet</div><div class="notif-meta">New food log and sample inputs will appear here</div></div>';
+    return;
+  }
+  panel.innerHTML = notifications.slice(0, 12).map(n => `
+    <div class="notif-item">
+      <div class="notif-title">${n.title}</div>
+      <div class="notif-meta">${n.details} · ${fmtDateTime(n.time)}</div>
+    </div>
+  `).join('');
+}
+
+function toggleNotifications() {
+  const panel = document.getElementById('notif-panel');
+  if(!panel) return;
+  panel.classList.toggle('open');
+  if(panel.classList.contains('open')) {
+    notifications = notifications.map(n => ({ ...n, unread: false }));
+    renderNotifications();
+    saveState();
+  }
 }
 
 function renderActivity() {
@@ -1374,11 +1527,37 @@ function openHandlerHistory(handlerId) {
   const title = document.getElementById('handler-history-title');
   const handlerLogs = logs
     .filter(l => l.handlerId === handlerId)
-    .sort((a, b) => new Date(b.ts) - new Date(a.ts));
+    .map(l => ({
+      source: 'Food Log',
+      time: new Date(l.ts),
+      id: l.orderNumber || l.id || '—',
+      item: l.item,
+      statusHtml: `<span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span>`,
+      qty: `${l.qty} ${l.unit}`,
+      client: l.clientName || '—',
+      notes: l.notes || '—'
+    }));
 
-  title.textContent = `📜 ${handler.name} — Entry History`;
-  if(!handlerLogs.length) {
-    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No log entries yet for this handler</div></div>';
+  const handlerPipeline = batches.flatMap(b =>
+    (b.history || [])
+      .filter(ev => ev.handler === handlerId)
+      .map(ev => ({
+        source: 'Pipeline',
+        time: new Date(ev.time),
+        id: b.id,
+        item: b.item,
+        statusHtml: stageBadge(ev.stage),
+        qty: '—',
+        client: b.clientName || '—',
+        notes: ev.notes || `${stageLabel(ev.stage)} update`
+      }))
+  );
+
+  const combined = [...handlerLogs, ...handlerPipeline].sort((a, b) => b.time - a.time);
+
+  title.textContent = `📜 ${handler.name} — Full Activity History`;
+  if(!combined.length) {
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No log or pipeline history yet for this handler</div></div>';
     openModal('handlerHistoryModal');
     return;
   }
@@ -1386,17 +1565,18 @@ function openHandlerHistory(handlerId) {
   content.innerHTML = `
     <div class="table-wrap" style="max-height:55vh;overflow:auto">
       <table>
-        <thead><tr><th>Order Number</th><th>Timestamp</th><th>Item</th><th>Type</th><th>Qty</th><th>Client Name</th><th>Notes</th></tr></thead>
+        <thead><tr><th>Source</th><th>Ref</th><th>Timestamp</th><th>Item</th><th>Status</th><th>Qty</th><th>Client Name</th><th>Notes</th></tr></thead>
         <tbody>
-          ${handlerLogs.map(l => `
+          ${combined.map(e => `
             <tr>
-              <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
-              <td class="id-cell">${fmtDateTime(l.ts)}</td>
-              <td><strong style="color:var(--text)">${l.item}</strong></td>
-              <td><span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span></td>
-              <td class="qty-cell">${l.qty} ${l.unit}</td>
-              <td style="color:var(--text-dim)">${l.clientName || '—'}</td>
-              <td style="color:var(--text-muted);font-size:12px">${l.notes || '—'}</td>
+              <td><span class="badge ${e.source === 'Pipeline' ? 'badge-sample' : 'badge-in'}">${e.source}</span></td>
+              <td class="id-cell">${e.id}</td>
+              <td class="id-cell">${fmtDateTime(e.time)}</td>
+              <td><strong style="color:var(--text)">${e.item}</strong></td>
+              <td>${e.statusHtml}</td>
+              <td class="qty-cell">${e.qty}</td>
+              <td style="color:var(--text-dim)">${e.client}</td>
+              <td style="color:var(--text-muted);font-size:12px">${e.notes}</td>
             </tr>
           `).join('')}
         </tbody>
@@ -1441,6 +1621,7 @@ function submitLog() {
   logs.unshift(log);
   const h = getHandler(handlerId);
   addActivity(type==='in'?'green':'red', `${h?h.name:'?'} logged ${qty} ${unit} of ${item} (${type.toUpperCase()})`, 'Food log');
+  pushNotification('New Food Log Input', `${item} (${type.toUpperCase()}) by ${h ? h.name : 'Unknown handler'}`);
   closeModal('logModal');
   document.getElementById('log-order-number').value='';
   document.getElementById('log-item').value='';
@@ -1449,6 +1630,7 @@ function submitLog() {
   document.getElementById('log-notes').value='';
   toast('success', `Logged: ${item} ${type.toUpperCase()}`);
   refreshAll();
+  saveState();
 }
 
 function submitSample() {
@@ -1464,6 +1646,7 @@ function submitSample() {
   batches.unshift(batch);
   const h = getHandler(handlerId);
   addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline · ${costingMode}`);
+  pushNotification('New Sample Input', `${batchId} for ${item} (${clientName})`);
   closeModal('sampleModal');
   document.getElementById('samp-item').value='';
   document.getElementById('samp-batch').value='';
@@ -1472,6 +1655,7 @@ function submitSample() {
   document.getElementById('samp-desc').value='';
   toast('success', `Sample created: ${batchId}`);
   refreshAll();
+  saveState();
 }
 
 function submitHandler() {
@@ -1492,6 +1676,7 @@ function submitHandler() {
   document.getElementById('h-contact').value='';
   toast('success', `Handler added: ${name}`);
   refreshAll();
+  saveState();
 }
 
 function openStageModal(batchId) {
@@ -1519,6 +1704,7 @@ function submitStage() {
   document.getElementById('stage-notes').value='';
   toast('success', `Batch ${batch.id} → ${stage.toUpperCase()}`);
   refreshAll();
+  saveState();
 }
 
 // ======== HELPERS ========
@@ -1526,11 +1712,12 @@ function getHandler(id) { return handlers.find(h=>h.id===id); }
 
 function stageBadge(stage) {
   const map = { sampling:'badge-sample', testing:'badge-test', approved:'badge-approved', rejected:'badge-rejected', received:'badge-in', processing:'badge-processing' };
-  return `<span class="badge ${map[stage]||'badge-pending'}">${stage.toUpperCase()}</span>`;
+  const labelMap = { pending:'PENDING APPROVAL' };
+  return `<span class="badge ${map[stage]||'badge-pending'}">${labelMap[stage] || stage.toUpperCase()}</span>`;
 }
 
 function stageLabel(stage) {
-  const map = { received:'📦 Received', sampling:'🔬 Sampling', testing:'🧪 Testing', approved:'✅ Approved', rejected:'❌ Rejected', processing:'⚙️ Processing' };
+  const map = { received:'📦 Received', pending:'⏳ Pending Approval', sampling:'🔬 Sampling', testing:'🧪 Testing', approved:'✅ Approved', rejected:'❌ Rejected', processing:'⚙️ Processing' };
   return map[stage] || stage;
 }
 
@@ -1576,6 +1763,20 @@ document.querySelectorAll('.modal-overlay').forEach(m => {
   m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
 });
 
+document.addEventListener('click', e => {
+  const wrap = e.target.closest('.notif-wrap');
+  if(!wrap) {
+    const panel = document.getElementById('notif-panel');
+    if(panel) panel.classList.remove('open');
+  }
+});
+
+window.addEventListener('storage', e => {
+  if(e.key === STORAGE_KEY) {
+    loadState().then(refreshAll);
+  }
+});
+
 // ======== TOAST ========
 function toast(type, msg) {
   const c = document.getElementById('toast-container');
@@ -1584,24 +1785,6 @@ function toast(type, msg) {
   t.innerHTML = `<span class="toast-icon">${type==='success'?'✓':'!'}</span>${msg}`;
   c.appendChild(t);
   setTimeout(()=>t.remove(), 3500);
-}
-
-// ======== AUTO ACTIVITY ========
-function autoActivity() {
-  if(!handlers.length || !logs.length) return;
-  const h = handlers[Math.floor(Math.random()*handlers.length)];
-  const items = ['Fresh Spinach','Corn Starch','Beef Tenderloin','Coconut Milk','Soy Sauce'];
-  const item = items[Math.floor(Math.random()*items.length)];
-  const qty = Math.floor(Math.random()*150)+5;
-  const type = Math.random() > 0.4 ? 'in' : 'out';
-  const log = createLog(genId('ORD'), type, item, qty, 'kg', h.id, 'Auto-System', 'Auto-generated entry');
-  logs.unshift(log);
-  addActivity(type==='in'?'green':'red', `${h.name} logged ${qty}kg of ${item} (${type.toUpperCase()})`, 'Food log · auto');
-  updateStats();
-  renderActivity();
-  renderRecentLogs();
-  renderLogs();
-  toast('success', `Auto: ${item} ${type.toUpperCase()} — ${qty}kg`);
 }
 
 function refreshDashboard() {
