@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -739,14 +739,14 @@
 
 <header>
   <div class="logo">
-    <div class="logo-icon">🌿</div>
+    <div class="logo-icon">&#x1F33F;</div>
     Research and Development Department
   </div>
   <div class="header-right">
     <div class="live-badge"><div class="pulse"></div> LIVE</div>
     <div class="clock" id="clock">--:--:--</div>
     <div class="notif-wrap">
-      <button class="notif-btn" onclick="toggleNotifications()">🔔<span class="notif-count" id="notif-count">0</span></button>
+      <button class="notif-btn" onclick="toggleNotifications()">&#x1F514;<span class="notif-count" id="notif-count">0</span></button>
       <div class="notif-panel" id="notif-panel"></div>
     </div>
     <button class="btn btn-primary btn-sm" onclick="openModal('logModal')">+ Log Entry</button>
@@ -756,15 +756,15 @@
 <div class="app">
   <aside>
     <div class="nav-label">Navigation</div>
-    <button class="nav-btn active" onclick="showPage('dashboard', this)"><span class="icon">📊</span> Dashboard</button>
-    <button class="nav-btn" onclick="showPage('logs', this)"><span class="icon">📋</span> Food Logs</button>
-    <button class="nav-btn" onclick="showPage('pipeline', this)"><span class="icon">🔬</span> Pipeline</button>
-    <button class="nav-btn" onclick="showPage('handlers', this)"><span class="icon">👤</span> Handlers</button>
-    <button class="nav-btn" onclick="showPage('history', this)"><span class="icon">📜</span> History</button>
+    <button class="nav-btn active" onclick="showPage('dashboard', this)"><span class="icon">&#x1F4CA;</span> Dashboard</button>
+    <button class="nav-btn" onclick="showPage('logs', this)"><span class="icon">&#x1F4CB;</span> Food Logs</button>
+    <button class="nav-btn" onclick="showPage('pipeline', this)"><span class="icon">&#x1F52C;</span> Pipeline</button>
+    <button class="nav-btn" onclick="showPage('handlers', this)"><span class="icon">&#x1F464;</span> Handlers</button>
+    <button class="nav-btn" onclick="showPage('history', this)"><span class="icon">&#x1F4DC;</span> History</button>
     <div class="nav-divider"></div>
     <div class="nav-label">Manage</div>
-    <button class="nav-btn" onclick="openModal('handlerModal')"><span class="icon">➕</span> Add Handler</button>
-    <button class="nav-btn" onclick="openModal('sampleModal')"><span class="icon">🧪</span> New Sample</button>
+    <button class="nav-btn" onclick="openModal('handlerModal')"><span class="icon">&#x2795;</span> Add Handler</button>
+    <button class="nav-btn" onclick="openModal('sampleModal')"><span class="icon">&#x1F9EA;</span> New Sample</button>
   </aside>
 
   <main>
@@ -775,7 +775,7 @@
           <div class="page-title">Dashboard</div>
           <div class="page-sub" id="dash-date">Loading...</div>
         </div>
-        <button class="btn btn-ghost" onclick="refreshDashboard()">↻ Refresh</button>
+        <button class="btn btn-ghost" onclick="refreshDashboard()">&#x21BB; Refresh</button>
       </div>
 
       <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr)">
@@ -814,7 +814,7 @@
           </div>
           <div class="panel-body">
             <div class="activity-feed" id="activity-feed">
-              <div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Waiting for activity...</div></div>
+              <div class="empty-state"><div class="empty-icon">&#x1F4E1;</div><div class="empty-text">Waiting for activity...</div></div>
             </div>
           </div>
         </div>
@@ -859,7 +859,7 @@
         <button class="btn btn-primary" onclick="openModal('logModal')">+ New Log</button>
       </div>
       <div class="filter-bar">
-        <input type="text" placeholder="🔍 Search by item, handler..." id="log-search" oninput="renderLogs()">
+        <input type="text" placeholder="&#x1F50D; Search by item, handler..." id="log-search" oninput="renderLogs()">
         <select id="log-filter-type" onchange="renderLogs()">
           <option value="">All Types</option>
           <option value="in">Food IN</option>
@@ -884,7 +884,7 @@
       <div class="page-header">
         <div>
           <div class="page-title">Food Pipeline</div>
-          <div class="page-sub">Sample → Test → Approval lifecycle</div>
+          <div class="page-sub">Sample -> Test -> Approval lifecycle</div>
         </div>
         <button class="btn btn-primary" onclick="openModal('sampleModal')">+ New Sample</button>
       </div>
@@ -953,7 +953,7 @@
         </select>
       </div>
       <div id="history-content">
-        <div class="empty-state"><div class="empty-icon">📜</div><div class="empty-text">Select a batch to view its history</div></div>
+        <div class="empty-state"><div class="empty-icon">&#x1F4DC;</div><div class="empty-text">Select a batch to view its history</div></div>
       </div>
     </div>
   </main>
@@ -962,7 +962,7 @@
 <!-- LOG MODAL -->
 <div class="modal-overlay" id="logModal">
   <div class="modal">
-    <div class="modal-title">📥 Log Food Entry</div>
+    <div class="modal-title">&#x1F4DD; Log Food Entry</div>
     <div class="form-group">
       <label>Order Number</label>
       <input type="text" id="log-order-number" placeholder="e.g. ORD-24031">
@@ -1015,7 +1015,7 @@
 <!-- SAMPLE MODAL -->
 <div class="modal-overlay" id="sampleModal">
   <div class="modal">
-    <div class="modal-title">🧪 Create New Sample</div>
+    <div class="modal-title">&#x1F9EA; Create New Sample</div>
     <div class="form-group">
       <label>Food Item</label>
       <input type="text" id="samp-item" placeholder="e.g. Mango Puree, Lot #MP-202">
@@ -1057,7 +1057,7 @@
 <!-- HANDLER MODAL -->
 <div class="modal-overlay" id="handlerModal">
   <div class="modal">
-    <div class="modal-title">👤 Add Handler</div>
+    <div class="modal-title">&#x1F464; Add Handler</div>
     <div class="form-row">
       <div class="form-group">
         <label>Full Name</label>
@@ -1118,7 +1118,7 @@
 <!-- HANDLER HISTORY MODAL -->
 <div class="modal-overlay" id="handlerHistoryModal">
   <div class="modal" style="max-width: 980px; width: min(980px, 92vw)">
-    <div class="modal-title" id="handler-history-title">📜 Handler Entry History</div>
+    <div class="modal-title" id="handler-history-title">&#x1F4DC; Handler Entry History</div>
     <div id="handler-history-content"></div>
     <div class="modal-actions">
       <button class="btn btn-ghost" onclick="closeModal('handlerHistoryModal')">Close</button>
@@ -1240,7 +1240,7 @@ function createBatch(item, handlerId, batchId, clientName, costingMode) {
   return {
     id: batchId || genId('BATCH'),
     item,
-    clientName: clientName || '—',
+    clientName: clientName || '-',
     costingMode: costingMode || 'For Costing',
     handlerId,
     stage: 'pending',
@@ -1315,7 +1315,7 @@ function renderNotifications() {
   panel.innerHTML = notifications.slice(0, 12).map(n => `
     <div class="notif-item">
       <div class="notif-title">${n.title}</div>
-      <div class="notif-meta">${n.details} · ${fmtDateTime(n.time)}</div>
+      <div class="notif-meta">${n.details} &middot; ${fmtDateTime(n.time)}</div>
     </div>
   `).join('');
 }
@@ -1334,7 +1334,7 @@ function toggleNotifications() {
 function renderActivity() {
   const feed = document.getElementById('activity-feed');
   if(!activity.length) {
-    feed.innerHTML = '<div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Waiting for activity...</div></div>';
+    feed.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1F4E1;</div><div class="empty-text">Waiting for activity...</div></div>';
     return;
   }
   feed.innerHTML = activity.slice(0,8).map(a=>`
@@ -1342,7 +1342,7 @@ function renderActivity() {
       <div class="activity-dot ${a.color}"></div>
       <div class="activity-content">
         <div class="activity-text">${a.text}</div>
-        <div class="activity-meta">${a.meta} · ${fmtTime(a.time)}</div>
+        <div class="activity-meta">${a.meta} &middot; ${fmtTime(a.time)}</div>
       </div>
     </div>
   `).join('');
@@ -1356,12 +1356,12 @@ function renderRecentLogs() {
   tbody.innerHTML = recent.map(l => {
     const h = getHandler(l.handlerId);
     return `<tr>
-      <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
+      <td class="id-cell">${l.orderNumber || l.id || '-'}</td>
       <td><strong style="color:var(--text)">${l.item}</strong></td>
       <td><span class="badge badge-${l.type}">${l.type.toUpperCase()}</span></td>
       <td class="qty-cell">${l.qty} ${l.unit}</td>
-      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
-      <td style="color:var(--text-dim)">${l.clientName || l.source || '—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
+      <td style="color:var(--text-dim)">${l.clientName || l.source || '-'}</td>
       <td class="id-cell">${fmtTime(l.ts)}</td>
     </tr>`;
   }).join('');
@@ -1375,10 +1375,10 @@ function renderPipelineOverview() {
     return `<tr>
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
-      <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.clientName || '-'}</td>
       <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
       <td>${stageBadge(b.stage)}</td>
-      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
       <td class="id-cell">${fmtRelTime(b.started)}</td>
       <td>${stageBadge(b.stage)}</td>
     </tr>`;
@@ -1401,14 +1401,14 @@ function renderLogs() {
   tbody.innerHTML = filtered.map(l => {
     const h = getHandler(l.handlerId);
     return `<tr>
-      <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
+      <td class="id-cell">${l.orderNumber || l.id || '-'}</td>
       <td class="id-cell">${fmtDateTime(l.ts)}</td>
       <td><strong style="color:var(--text)">${l.item}</strong></td>
-      <td><span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span></td>
+      <td><span class="badge badge-${l.type}">${l.type === 'in' ? 'IN' : 'OUT'}</span></td>
       <td class="qty-cell">${l.qty} ${l.unit}</td>
-      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
-      <td style="color:var(--text-dim)">${l.clientName || l.source || '—'}</td>
-      <td style="color:var(--text-muted);font-size:12px">${l.notes||'—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
+      <td style="color:var(--text-dim)">${l.clientName || l.source || '-'}</td>
+      <td style="color:var(--text-muted);font-size:12px">${l.notes||'-'}</td>
     </tr>`;
   }).join('');
 }
@@ -1423,15 +1423,15 @@ function renderPipeline() {
     return `<tr>
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
-      <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.clientName || '-'}</td>
       <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
       <td>${stageBadge(b.stage)}</td>
-      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
       <td class="id-cell">${fmtDateTime(b.started)}</td>
       <td class="id-cell">${fmtRelTime(b.updated)}</td>
       <td>
-        <button class="btn btn-ghost btn-sm" onclick="openStageModal('${b.id}')">⟳ Update</button>
-        <button class="btn btn-ghost btn-sm" onclick="viewHistory('${b.id}')">📜 History</button>
+        <button class="btn btn-ghost btn-sm" onclick="openStageModal('${b.id}')">&#x21BB; Update</button>
+        <button class="btn btn-ghost btn-sm" onclick="viewHistory('${b.id}')">&#x1F4DC; History</button>
       </td>
     </tr>`;
   }).join('');
@@ -1439,7 +1439,7 @@ function renderPipeline() {
 
 function renderHandlers() {
   const grid = document.getElementById('handler-grid');
-  if(!handlers.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">No handlers yet</div></div>'; return; }
+  if(!handlers.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1F464;</div><div class="empty-text">No handlers yet</div></div>'; return; }
   grid.innerHTML = handlers.map(h => {
     const hLogs = logs.filter(l => l.handlerId === h.id);
     const hBatches = batches.filter(b => b.handlerId === h.id);
@@ -1474,21 +1474,21 @@ function renderHistory() {
   // Update options
   if(sel) {
     sel.innerHTML = '<option value="">Select a Batch...</option>' +
-      batches.map(b=>`<option value="${b.id}" ${b.id===batchId?'selected':''}>${b.id} — ${b.item}</option>`).join('');
+      batches.map(b=>`<option value="${b.id}" ${b.id===batchId?'selected':''}>${b.id} - ${b.item}</option>`).join('');
   }
 
   if(!batchId) {
-    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📜</div><div class="empty-text">Select a batch to view its history</div></div>';
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1F4DC;</div><div class="empty-text">Select a batch to view its history</div></div>';
     return;
   }
   const batch = batches.find(b=>b.id===batchId);
-  if(!batch) { content.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><div class="empty-text">Batch not found</div></div>'; return; }
+  if(!batch) { content.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x274C;</div><div class="empty-text">Batch not found</div></div>'; return; }
 
   content.innerHTML = `
     <div class="panel" style="margin-bottom:20px">
       <div class="panel-header">
         <div>
-          <div class="panel-title">${batch.id} — ${batch.item}</div>
+          <div class="panel-title">${batch.id} - ${batch.item}</div>
           <div style="color:var(--text-muted);font-size:12px;font-family:'DM Mono',monospace;margin-top:4px">Current stage: ${batch.stage.toUpperCase()}</div>
         </div>
         ${stageBadge(batch.stage)}
@@ -1504,8 +1504,8 @@ function renderHistory() {
                   <div class="timeline-label">${stageLabel(ev.stage)}</div>
                   <div class="timeline-time">${fmtDateTime(ev.time)}</div>
                 </div>
-                <div class="timeline-detail">${ev.notes||'—'}</div>
-                <div class="timeline-handler">👤 ${h ? h.name + ' · ' + h.role : 'Unknown handler'}</div>
+                <div class="timeline-detail">${ev.notes||'-'}</div>
+                <div class="timeline-handler">&#x1F464; ${h ? h.name + ' &middot; ' + h.role : 'Unknown handler'}</div>
               </div>
             </div>`;
           }).join('')}
@@ -1530,12 +1530,12 @@ function openHandlerHistory(handlerId) {
     .map(l => ({
       source: 'Food Log',
       time: new Date(l.ts),
-      id: l.orderNumber || l.id || '—',
+      id: l.orderNumber || l.id || '-',
       item: l.item,
-      statusHtml: `<span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span>`,
+      statusHtml: `<span class="badge badge-${l.type}">${l.type === 'in' ? 'IN' : 'OUT'}</span>`,
       qty: `${l.qty} ${l.unit}`,
-      client: l.clientName || '—',
-      notes: l.notes || '—'
+      client: l.clientName || '-',
+      notes: l.notes || '-'
     }));
 
   const handlerPipeline = batches.flatMap(b =>
@@ -1547,17 +1547,17 @@ function openHandlerHistory(handlerId) {
         id: b.id,
         item: b.item,
         statusHtml: stageBadge(ev.stage),
-        qty: '—',
-        client: b.clientName || '—',
+        qty: '-',
+        client: b.clientName || '-',
         notes: ev.notes || `${stageLabel(ev.stage)} update`
       }))
   );
 
   const combined = [...handlerLogs, ...handlerPipeline].sort((a, b) => b.time - a.time);
 
-  title.textContent = `📜 ${handler.name} — Full Activity History`;
+  title.textContent = `History: ${handler.name} - Full Activity History`;
   if(!combined.length) {
-    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No log or pipeline history yet for this handler</div></div>';
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1F4DA;</div><div class="empty-text">No log or pipeline history yet for this handler</div></div>';
     openModal('handlerHistoryModal');
     return;
   }
@@ -1602,7 +1602,7 @@ function updateSelects() {
   const hSel = document.getElementById('history-batch-select');
   if(hSel) {
     const cur = hSel.value;
-    hSel.innerHTML = '<option value="">Select a Batch...</option>' + batches.map(b=>`<option value="${b.id}" ${b.id===cur?'selected':''}>${b.id} — ${b.item}</option>`).join('');
+    hSel.innerHTML = '<option value="">Select a Batch...</option>' + batches.map(b=>`<option value="${b.id}" ${b.id===cur?'selected':''}>${b.id} - ${b.item}</option>`).join('');
   }
 }
 
@@ -1645,7 +1645,7 @@ function submitSample() {
   batch.history[0].notes = desc || 'Sample created.';
   batches.unshift(batch);
   const h = getHandler(handlerId);
-  addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline · ${costingMode}`);
+  addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline &middot; ${costingMode}`);
   pushNotification('New Sample Input', `${batchId} for ${item} (${clientName})`);
   closeModal('sampleModal');
   document.getElementById('samp-item').value='';
@@ -1666,7 +1666,7 @@ function submitHandler() {
   const h = {
     id: genId('H'),
     name, role,
-    contact: contact || '—',
+    contact: contact || '-',
     color: COLORS[handlers.length % COLORS.length]
   };
   handlers.push(h);
@@ -1682,7 +1682,7 @@ function submitHandler() {
 function openStageModal(batchId) {
   activeBatchId = batchId;
   const batch = batches.find(b=>b.id===batchId);
-  document.getElementById('stage-modal-title').textContent = `⟳ Update: ${batchId}`;
+  document.getElementById('stage-modal-title').textContent = `Update: ${batchId}`;
   updateSelects();
   openModal('stageModal');
 }
@@ -1702,7 +1702,7 @@ function submitStage() {
   addActivity(stageColors[stage]||'blue', `${batch.id} (${batch.item}) moved to ${stage.toUpperCase()} by ${h?h.name:'?'}`, 'Pipeline update');
   closeModal('stageModal');
   document.getElementById('stage-notes').value='';
-  toast('success', `Batch ${batch.id} → ${stage.toUpperCase()}`);
+  toast('success', `Batch ${batch.id} -> ${stage.toUpperCase()}`);
   refreshAll();
   saveState();
 }
@@ -1717,7 +1717,7 @@ function stageBadge(stage) {
 }
 
 function stageLabel(stage) {
-  const map = { received:'📦 Received', pending:'⏳ Pending Approval', sampling:'🔬 Sampling', testing:'🧪 Testing', approved:'✅ Approved', rejected:'❌ Rejected', processing:'⚙️ Processing' };
+  const map = { received:'Received', pending:'Pending Approval', sampling:'Sampling', testing:'Testing', approved:'Approved', rejected:'Rejected', processing:'Processing' };
   return map[stage] || stage;
 }
 
@@ -1782,7 +1782,7 @@ function toast(type, msg) {
   const c = document.getElementById('toast-container');
   const t = document.createElement('div');
   t.className = `toast ${type}`;
-  t.innerHTML = `<span class="toast-icon">${type==='success'?'✓':'!'}</span>${msg}`;
+  t.innerHTML = `<span class="toast-icon">${type==='success'?'&#10003;':'!'}</span>${msg}`;
   c.appendChild(t);
   setTimeout(()=>t.remove(), 3500);
 }

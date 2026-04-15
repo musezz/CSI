@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research and Development Department</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #181c23;
+    --border: #1f2530;
+    --accent: #00e5a0;
+    --accent2: #ff6b35;
+    --accent3: #4d9fff;
+    --warn: #f5c542;
+    --text: #e8eaf0;
+    --text-muted: #5a6175;
+    --text-dim: #8a93a8;
+    --green: #00e5a0;
+    --red: #ff4d6d;
+    --blue: #4d9fff;
+    --orange: #ff6b35;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* HEADER */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+
+  .logo-icon {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(0,229,160,0.08);
+    border: 1px solid rgba(0,229,160,0.2);
+    border-radius: 20px;
+    padding: 4px 10px;
+  }
+
+  .pulse {
+    width: 7px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: pulse 1.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .header-right { display: flex; align-items: center; gap: 16px; }
+
+  .clock {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .notif-wrap { position: relative; }
+
+  .notif-btn {
+    position: relative;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    border-radius: 8px;
+    width: 34px;
+    height: 34px;
+    cursor: pointer;
+    font-size: 16px;
+  }
+
+  .notif-btn:hover { background: var(--surface2); }
+
+  .notif-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--surface);
+  }
+
+  .notif-panel {
+    position: absolute;
+    top: 44px;
+    right: 0;
+    width: 340px;
+    max-height: 380px;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.4);
+    display: none;
+    z-index: 220;
+  }
+
+  .notif-panel.open { display: block; }
+
+  .notif-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notif-item:last-child { border-bottom: none; }
+
+  .notif-title {
+    font-size: 12px;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .notif-meta {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    min-height: calc(100vh - 64px);
+  }
+
+  /* SIDEBAR */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 64px;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .nav-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 8px 12px 4px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    transition: all 0.15s;
+    width: 100%;
+  }
+
+  .nav-btn:hover { background: var(--surface2); color: var(--text); }
+  .nav-btn.active { background: rgba(0,229,160,0.1); color: var(--accent); }
+
+  .nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .nav-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  /* MAIN */
+  main { padding: 32px; overflow-y: auto; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .page-title {
+    font-family: 'DM Sans', sans-serif; /* was Syne */
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.15;
+    font-stretch: 100%;
+  }
+
+  .page-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-primary:hover { background: #00c88c; }
+  .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: rgba(255,77,109,0.15); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+  .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.green::before { background: var(--green); }
+  .stat-card.red::before { background: var(--red); }
+  .stat-card.blue::before { background: var(--blue); }
+  .stat-card.orange::before { background: var(--orange); }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 8px;
+  }
+
+  .stat-value {
+    font-family: 'DM Sans', sans-serif; /* was Syne */
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: 0;
+    font-stretch: 100%;
+    font-kerning: normal;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  .stat-card.green .stat-value { color: var(--green); }
+  .stat-card.red .stat-value { color: var(--red); }
+  .stat-card.blue .stat-value { color: var(--blue); }
+  .stat-card.orange .stat-value { color: var(--orange); }
+
+  .stat-delta { font-size: 12px; color: var(--text-muted); }
+
+  /* PANELS */
+  .panels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .panel-body { padding: 16px 20px; }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); color: var(--text); }
+    padding: 12px 14px;
+  /* BADGES */tom: 1px solid rgba(31,37,48,0.7);
+  .badge { var(--text-dim);
+    display: inline-flex;e;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;border-bottom: none; }
+    border-radius: 20px;nd: rgba(255,255,255,0.02); color: var(--text); }
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    white-space: nowrap;;
+  } align-items: center;
+    gap: 4px;
+  .badge-in { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+  .badge-out { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+  .badge-sample { background: rgba(77,159,255,0.1); color: var(--blue); border: 1px solid rgba(77,159,255,0.2); }
+  .badge-test { background: rgba(245,197,66,0.1); color: var(--warn); border: 1px solid rgba(245,197,66,0.2); }
+  .badge-approved { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+  .badge-rejected { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+  .badge-pending { background: rgba(245,197,66,0.1); color: var(--warn); border: 1px solid rgba(245,197,66,0.2); }
+  .badge-processing { background: rgba(255,107,53,0.1); color: var(--orange); border: 1px solid rgba(255,107,53,0.2); }
+  .badge-in { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+  /* MODAL */{ background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+  .modal-overlay {background: rgba(77,159,255,0.1); color: var(--blue); border: 1px solid rgba(77,159,255,0.2); }
+    display: none;ckground: rgba(245,197,66,0.1); color: var(--warn); border: 1px solid rgba(245,197,66,0.2); }
+    position: fixed;background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
+    inset: 0;cted { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+    background: rgba(0,0,0,0.7);gba(245,197,66,0.1); color: var(--warn); border: 1px solid rgba(245,197,66,0.2); }
+    backdrop-filter: blur(4px);d: rgba(255,107,53,0.1); color: var(--orange); border: 1px solid rgba(255,107,53,0.2); }
+    z-index: 200;
+    place-items: center;
+  }modal-overlay {
+    display: none;
+  .modal-overlay.open { display: grid; }
+    inset: 0;
+  .modal {ound: rgba(0,0,0,0.7);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    width: 560px;
+    max-height: 90vh; { display: grid; }
+    overflow-y: auto;
+    animation: modalIn 0.2s ease;
+  } background: var(--surface);
+    border: 1px solid var(--border);
+  @keyframes modalIn {(--radius-lg);
+    from { opacity: 0; transform: translateY(-20px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  } max-height: 90vh;
+    overflow-y: auto;
+  .modal-title {odalIn 0.2s ease;
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 800;{
+    margin-bottom: 20px;ransform: translateY(-20px) scale(0.97); }
+  } to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .form-group { margin-bottom: 16px; }
+  .modal-title {
+  label {family: 'Syne', sans-serif;
+    display: block;;
+    font-size: 11px;;
+    font-family: 'DM Mono', monospace;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;ottom: 16px; }
+    margin-bottom: 6px;
+  }abel {
+    display: block;
+  input, select, textarea {
+    width: 100%; 'DM Mono', monospace;
+    background: var(--bg);d);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;tarea {
+    outline: none;
+    transition: border-color 0.15s;
+    appearance: none; var(--border);
+  } border-radius: var(--radius);
+    padding: 10px 14px;
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);-serif;
+  } font-size: 14px;
+    outline: none;
+  select option { background: var(--surface); }
+    appearance: none;
+  textarea { resize: vertical; min-height: 80px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    border-color: var(--accent);
+  .modal-actions {
+    display: flex;
+    gap: 10px;n { background: var(--surface); }
+    justify-content: flex-end;
+    margin-top: 20px;vertical; min-height: 80px; }
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* ACTIVITY FEED */
+  .activity-feed { display: flex; flex-direction: column; gap: 0; }
+    display: flex;
+  .activity-item {
+    display: flex;t: flex-end;
+    gap: 12px;: 20px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    animation: feedIn 0.4s ease;
+  }activity-feed { display: flex; flex-direction: column; gap: 0; }
+
+  @keyframes feedIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  } padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  .activity-item:last-child { border-bottom: none; }
+  }
+  .activity-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;transform: translateX(-10px); }
+    margin-top: 5px; transform: translateX(0); }
+    flex-shrink: 0;
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .activity-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .activity-dot.blue { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+  .activity-dot.orange { background: var(--orange); box-shadow: 0 0 6px var(--orange); }
+    margin-top: 5px;
+  .activity-content { flex: 1; }
+  }
+  .activity-text { font-size: 13px; color: var(--text); margin-bottom: 2px; }
+  .activity-text strong { color: var(--accent); } box-shadow: 0 0 6px var(--green); }
+  .activity-dot.red { background: var(--red); box-shadow: 0 0 6px var(--red); }
+  .activity-meta {ue { background: var(--blue); box-shadow: 0 0 6px var(--blue); }
+    font-family: 'DM Mono', monospace;ar(--orange); box-shadow: 0 0 6px var(--orange); }
+    font-size: 10px;
+    color: var(--text-muted);; }
+  }
+  .activity-text { font-size: 13px; color: var(--text); margin-bottom: 2px; }
+  /* TIMELINE */ strong { color: var(--accent); }
+  .timeline { position: relative; padding-left: 24px; }
+  .activity-meta {
+  .timeline::before {Mono', monospace;
+    content: '';0px;
+    position: absolute;uted);
+    left: 7px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }timeline { position: relative; padding-left: 24px; }
+
+  .timeline-item {e {
+    position: relative;
+    padding-bottom: 24px;
+    animation: feedIn 0.3s ease; 8px;
+  } width: 2px;
+    background: var(--border);
+  .timeline-dot {
+    position: absolute;
+    left: -20px; {
+    top: 4px; relative;
+    width: 14px; height: 14px;
+    border-radius: 50%;.3s ease;
+    border: 2px solid var(--bg);
+  }
+  .timeline-dot {
+  .timeline-dot.sample { background: var(--blue); }
+  .timeline-dot.test { background: var(--warn); }
+  .timeline-dot.approved { background: var(--green); }
+  .timeline-dot.rejected { background: var(--red); }
+  .timeline-dot.processing { background: var(--orange); }
+  .timeline-dot.received { background: var(--accent); }
+  .timeline-dot.pending { background: var(--warn); }
+
+  .timeline-card {mple { background: var(--blue); }
+    background: var(--surface2);d: var(--warn); }
+    border: 1px solid var(--border);d: var(--green); }
+    border-radius: var(--radius);ound: var(--red); }
+    padding: 12px 16px;ing { background: var(--orange); }
+  }timeline-dot.received { background: var(--accent); }
+  .timeline-dot.pending { background: var(--warn); }
+  .timeline-header {
+    display: flex;
+    align-items: center;rface2);
+    justify-content: space-between;;
+    margin-bottom: 6px;--radius);
+  } padding: 12px 16px;
+  }
+  .timeline-label { font-size: 13px; font-weight: 500; color: var(--text); }
+  .timeline-header {
+  .timeline-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px; space-between;
+    color: var(--text-muted);
+  }
+
+  .timeline-detail { font-size: 12px; color: var(--text-muted); }(--text); }
+  .timeline-handler { font-size: 11px; color: var(--text-dim); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  .timeline-time {
+  /* FULL TABLE PANEL */o', monospace;
+  .full-panel {10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;font-size: 12px; color: var(--text-muted); }
+    margin-bottom: 20px;nt-size: 11px; color: var(--text-dim); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  }
+  /* FULL TABLE PANEL */
+  /* SEARCH + FILTER BAR */
+  .filter-bar { var(--surface);
+    display: flex;lid var(--border);
+    gap: 12px;ius: var(--radius-lg);
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .filter-bar input {BAR */
+    max-width: 280px;
+  } display: flex;
+    gap: 12px;
+  .filter-bar select { max-width: 160px; }
+    align-items: center;
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-muted);
+  }
+  .filter-bar select { max-width: 160px; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+  .empty-state {
+  /* HANDLER CARDS */r;
+  .handler-grid { 24px;
+    display: grid;ext-muted);
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 14px; }
+  .handler-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;columns: repeat(3, 1fr);
+    transition: border-color 0.15s;
+  }
+
+  .handler-card:hover { border-color: rgba(0,229,160,0.3); }
+    background: var(--surface);
+  .handler-avatar {id var(--border);
+    width: 44px; height: 44px;s-lg);
+    border-radius: 50%;
+    display: grid;rder-color 0.15s;
+    place-items: center;
+    font-size: 18px;
+    font-weight: 800; { border-color: rgba(0,229,160,0.3); }
+    font-family: 'Syne', sans-serif;
+    margin-bottom: 12px;
+  } width: 44px; height: 44px;
+    border-radius: 50%;
+  .handler-name { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .handler-link {center;
+    border: none;px;
+    background: transparent;
+    color: var(--text);, sans-serif;
+    cursor: pointer;2px;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;px; font-weight: 600; margin-bottom: 2px; }
+    text-decoration-color: rgba(0,229,160,0.35);
+    text-underline-offset: 3px;
+  } background: transparent;
+    color: var(--text);
+  .handler-link:hover { color: var(--accent); }
+  .handler-role { font-size: 12px; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 12px; }
+    padding: 0;
+  .handler-stats {n: underline;
+    display: flex;n-color: rgba(0,229,160,0.35);
+    gap: 16px;line-offset: 3px;
+  }
+
+  .handler-stat-val { font-size: 20px; font-weight: 700; font-family: 'Syne', sans-serif; }
+  .handler-stat-lbl { font-size: 10px; color: var(--text-muted); font-family: 'DM Mono', monospace; }n-bottom: 12px; }
+
+  /* TOAST */ats {
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    display: flex;l { font-size: 20px; font-weight: 700; font-family: 'Syne', sans-serif; }
+    flex-direction: column;size: 10px; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+    gap: 8px;
+    z-index: 300;
+  }toast-container {
+    position: fixed;
+  .toast {: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: toastIn 0.3s ease;
+    min-width: 280px; var(--border);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  } padding: 12px 16px;
+    font-size: 13px;
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  } animation: toastIn 0.3s ease;
+    min-width: 280px;
+  .toast.success { border-color: rgba(0,229,160,0.3); }
+  .toast.success .toast-icon { color: var(--green); }
+  .toast.error { border-color: rgba(255,77,109,0.3); }
+  .toast.error .toast-icon { color: var(--red); }
+    from { opacity: 0; transform: translateX(20px); }
+  /* SCROLLBAR */ 1; transform: translateX(0); }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  .toast.success .toast-icon { color: var(--green); }
+  .chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .toast.error .toast-icon { color: var(--red); }
+  .chip {
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;ight: 6px; }
+    padding: 3px 8px;-track { background: transparent; }
+    border-radius: 20px;umb { background: var(--border); border-radius: 3px; }
+    background: var(--surface2);
+    border: 1px solid var(--border);x; flex-wrap: wrap; margin-top: 8px; }
+    color: var(--text-dim);
+  }chip {
+    font-size: 11px;
+  .qty-cell { font-family: 'DM Mono', monospace; font-size: 12px; }
+  .id-cell { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text-muted); }
+</style>er-radius: 20px;
+</head>kground: var(--surface2);
+<body>rder: 1px solid var(--border);
+    color: var(--text-dim);
+<header>
+  <div class="logo">
+    <div class="logo-icon">🌿</div>', monospace; font-size: 12px; }
+    Research and Development Departmentnospace; font-size: 11px; color: var(--text-muted); }
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="pulse"></div> LIVE</div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="notif-wrap">
+      <button class="notif-btn" onclick="toggleNotifications()">🔔<span class="notif-count" id="notif-count">0</span></button>
+      <div class="notif-panel" id="notif-panel"></div>
+    </div>ch and Development Department
+    <button class="btn btn-primary btn-sm" onclick="openModal('logModal')">+ Log Entry</button>
+  </div>lass="header-right">
+</header>class="live-badge"><div class="pulse"></div> LIVE</div>
+    <div class="clock" id="clock">--:--:--</div>
+<div class="app">otif-wrap">
+  <aside>tton class="notif-btn" onclick="toggleNotifications()">🔔<span class="notif-count" id="notif-count">0</span></button>
+    <div class="nav-label">Navigation</div>nel"></div>
+    <button class="nav-btn active" onclick="showPage('dashboard', this)"><span class="icon">📊</span> Dashboard</button>
+    <button class="nav-btn" onclick="showPage('logs', this)"><span class="icon">📋</span> Food Logs</button>
+    <button class="nav-btn" onclick="showPage('pipeline', this)"><span class="icon">🔬</span> Pipeline</button>
+    <button class="nav-btn" onclick="showPage('handlers', this)"><span class="icon">👤</span> Handlers</button>
+    <button class="nav-btn" onclick="showPage('history', this)"><span class="icon">📜</span> History</button>
+    <div class="nav-divider"></div>
+    <div class="nav-label">Manage</div>
+    <button class="nav-btn" onclick="openModal('handlerModal')"><span class="icon">➕</span> Add Handler</button>
+    <button class="nav-btn" onclick="openModal('sampleModal')"><span class="icon">🧪</span> New Sample</button></button>
+  </aside>n class="nav-btn" onclick="showPage('logs', this)"><span class="icon">📋</span> Food Logs</button>
+    <button class="nav-btn" onclick="showPage('pipeline', this)"><span class="icon">🔬</span> Pipeline</button>
+  <main>ton class="nav-btn" onclick="showPage('handlers', this)"><span class="icon">👤</span> Handlers</button>
+    <!-- DASHBOARD -->-btn" onclick="showPage('history', this)"><span class="icon">📜</span> History</button>
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">ge</div>
+        <div>lass="nav-btn" onclick="openModal('handlerModal')"><span class="icon">➕</span> Add Handler</button>
+          <div class="page-title">Dashboard</div>ampleModal')"><span class="icon">🧪</span> New Sample</button>
+          <div class="page-sub" id="dash-date">Loading...</div>
+        </div>
+        <button class="btn btn-ghost" onclick="refreshDashboard()">↻ Refresh</button>
+      </div>HBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr)">
+        <div class="stat-card green">
+          <div class="stat-label">Food IN Today</div>
+          <div class="stat-value" id="stat-in">0</div>...</div>
+          <div class="stat-delta">units received</div>
+        </div>n class="btn btn-ghost" onclick="refreshDashboard()">↻ Refresh</button>
+        <div class="stat-card red">
+          <div class="stat-label">Food OUT Today</div>
+          <div class="stat-value" id="stat-out">0</div>mns: repeat(5, 1fr)">
+          <div class="stat-delta">units dispatched</div>
+        </div> class="stat-label">Food IN Today</div>
+        <div class="stat-card blue">="stat-in">0</div>
+          <div class="stat-label">In Pipeline</div>iv>
+          <div class="stat-value" id="stat-pipeline">0</div>
+          <div class="stat-delta">items processing</div>
+        </div> class="stat-label">Food OUT Today</div>
+        <div class="stat-card orange">stat-out">0</div>
+          <div class="stat-label">Pending Approval</div>
+          <div class="stat-value" id="stat-pending">0</div>
+          <div class="stat-delta">awaiting review</div>
+        </div> class="stat-label">In Pipeline</div>
+        <div class="stat-card green">"stat-pipeline">0</div>
+          <div class="stat-label">Approved</div>ng</div>
+          <div class="stat-value" id="stat-approved">0</div>
+          <div class="stat-delta">ready / accepted</div>
+        </div> class="stat-label">Pending Approval</div>
+      </div>iv class="stat-value" id="stat-pending">0</div>
+          <div class="stat-delta">awaiting review</div>
+      <div class="panels">
+        <div class="panel">rd green">
+          <div class="panel-header">proved</div>
+            <div class="panel-title">Live Activity Feed</div>
+            <div class="live-badge"><div class="pulse"></div> REAL-TIME</div>
+          </div>
+          <div class="panel-body">
+            <div class="activity-feed" id="activity-feed">
+              <div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Waiting for activity...</div></div>
+            </div>="panel">
+          </div>lass="panel-header">
+        </div>iv class="panel-title">Live Activity Feed</div>
+        <div class="panel">e-badge"><div class="pulse"></div> REAL-TIME</div>
+          <div class="panel-header">
+            <div class="panel-title">Recent Logs</div>
+            <span class="badge badge-in" id="log-count-badge">0 entries</span>
+          </div>iv class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Waiting for activity...</div></div>
+          <div class="panel-body" style="padding:0">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Order Number</th><th>Item</th><th>Type</th><th>Qty</th><th>Handler</th><th>Client Name</th><th>Time</th></tr></thead>
+                <tbody id="recent-logs-tbody"></tbody>
+              </table>="panel-title">Recent Logs</div>
+            </div>class="badge badge-in" id="log-count-badge">0 entries</span>
+          </div>
+        </div> class="panel-body" style="padding:0">
+      </div><div class="table-wrap">
+              <table>
+      <div class="panel">r><th>Order Number</th><th>Item</th><th>Type</th><th>Qty</th><th>Handler</th><th>Client Name</th><th>Time</th></tr></thead>
+        <div class="panel-header">logs-tbody"></tbody>
+          <div class="panel-title">Pipeline Status Overview</div>
+        </div>div>
+        <div class="panel-body" style="padding:0">
+          <div class="table-wrap">
+            <table>
+                <thead><tr><th>Batch ID</th><th>Item</th><th>Client</th><th>Costing</th><th>Stage</th><th>Handler</th><th>Since</th><th>Status</th></tr></thead>
+              <tbody id="pipeline-overview-tbody"></tbody>
+            </table>panel-header">
+          </div>lass="panel-title">Pipeline Status Overview</div>
+        </div>
+      </div> class="panel-body" style="padding:0">
+    </div><div class="table-wrap">
+            <table>
+    <!-- FOOD LOGS -->><tr><th>Batch ID</th><th>Item</th><th>Client</th><th>Costing</th><th>Stage</th><th>Handler</th><th>Since</th><th>Status</th></tr></thead>
+    <div class="page" id="page-logs">rview-tbody"></tbody>
+      <div class="page-header">
+        <div>iv>
+          <div class="page-title">Food Logs</div>
+          <div class="page-sub">All IN / OUT entries</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('logModal')">+ New Log</button>
+      </div>D LOGS -->
+      <div class="filter-bar">-logs">
+        <input type="text" placeholder="🔍 Search by item, handler..." id="log-search" oninput="renderLogs()">
+        <select id="log-filter-type" onchange="renderLogs()">
+          <option value="">All Types</option>div>
+          <option value="in">Food IN</option>entries</div>
+          <option value="out">Food OUT</option>
+        </select>lass="btn btn-primary" onclick="openModal('logModal')">+ New Log</button>
+        <select id="log-filter-handler" onchange="renderLogs()">
+          <option value="">All Handlers</option>
+        </select>pe="text" placeholder="🔍 Search by item, handler..." id="log-search" oninput="renderLogs()">
+      </div>ect id="log-filter-type" onchange="renderLogs()">
+      <div class="full-panel"> Types</option>
+        <div class="table-wrap">d IN</option>
+          <table> value="out">Food OUT</option>
+            <thead><tr><th>Order Number</th><th>Timestamp</th><th>Item / Batch</th><th>Type</th><th>Quantity</th><th>Handler</th><th>Client Name</th><th>Notes</th></tr></thead>
+            <tbody id="logs-tbody"></tbody>hange="renderLogs()">
+          </table>value="">All Handlers</option>
+        </div>ct>
+      </div>
+    </div> class="full-panel">
+        <div class="table-wrap">
+    <!-- PIPELINE -->
+    <div class="page" id="page-pipeline">th><th>Timestamp</th><th>Item / Batch</th><th>Type</th><th>Quantity</th><th>Handler</th><th>Client Name</th><th>Notes</th></tr></thead>
+      <div class="page-header">dy"></tbody>
+        <div>able>
+          <div class="page-title">Food Pipeline</div>
+          <div class="page-sub">Sample → Test → Approval lifecycle</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('sampleModal')">+ New Sample</button>
+      </div>ELINE -->
+    <div class="page" id="page-pipeline">
+      <div class="stats-grid" style="grid-template-columns: repeat(4,1fr)">
+        <div class="stat-card blue">
+          <div class="stat-label">Pending Approval</div>
+          <div class="stat-value" id="pl-pending">0</div>lifecycle</div>
+        </div>
+        <div class="stat-card blue">ry" onclick="openModal('sampleModal')">+ New Sample</button>
+          <div class="stat-label">Sampling</div>
+          <div class="stat-value" id="pl-sample">0</div>
+        </div>ss="stats-grid" style="grid-template-columns: repeat(4,1fr)">
+        <div class="stat-card orange">
+          <div class="stat-label">Testing</div>val</div>
+          <div class="stat-value" id="pl-test">0</div>iv>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-label">Approved</div>
+          <div class="stat-value" id="pl-approved">0</div>
+        </div>
+      </div> class="stat-card orange">
+          <div class="stat-label">Testing</div>
+      <div class="full-panel">ue" id="pl-test">0</div>
+        <div class="panel-header">
+          <div class="panel-title">All Batches</div>
+          <select id="pl-filter" onchange="renderPipeline()" style="max-width:160px;padding:5px 10px;font-size:12px">
+            <option value="">All Stages</option>d">0</div>
+            <option value="pending">Pending Approval</option>
+            <option value="sampling">Sampling</option>
+            <option value="testing">Testing</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+          </select>s="panel-title">All Batches</div>
+        </div>ect id="pl-filter" onchange="renderPipeline()" style="max-width:160px;padding:5px 10px;font-size:12px">
+        <div class="table-wrap"> Stages</option>
+          <table>on value="pending">Pending Approval</option>
+            <thead><tr><th>Batch ID</th><th>Item</th><th>Client</th><th>Costing</th><th>Stage</th><th>Handler</th><th>Started</th><th>Last Updated</th><th>Actions</th></tr></thead>
+            <tbody id="pipeline-tbody"></tbody>tion>
+          </table>n value="approved">Approved</option>
+        </div>ption value="rejected">Rejected</option>
+      </div>select>
+    </div>div>
+        <div class="table-wrap">
+    <!-- HANDLERS -->
+    <div class="page" id="page-handlers">th>Item</th><th>Client</th><th>Costing</th><th>Stage</th><th>Handler</th><th>Started</th><th>Last Updated</th><th>Actions</th></tr></thead>
+      <div class="page-header">-tbody"></tbody>
+        <div>able>
+          <div class="page-title">Handlers</div>
+          <div class="page-sub">Staff who process food</div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('handlerModal')">+ Add Handler</button>
+      </div>DLERS -->
+      <div class="handler-grid" id="handler-grid"></div>
+    </div> class="page-header">
+        <div>
+    <!-- HISTORY -->="page-title">Handlers</div>
+    <div class="page" id="page-history">o process food</div>
+      <div class="page-header">
+        <div>on class="btn btn-primary" onclick="openModal('handlerModal')">+ Add Handler</button>
+          <div class="page-title">Change History</div>
+          <div class="page-sub">Full audit trail per batch</div>
+        </div>
+        <select id="history-batch-select" onchange="renderHistory()" style="max-width:240px;padding:8px 12px">
+          <option value="">Select a Batch...</option>
+        </select>age" id="page-history">
+      </div>lass="page-header">
+      <div id="history-content">
+        <div class="empty-state"><div class="empty-icon">📜</div><div class="empty-text">Select a batch to view its history</div></div>
+      </div>iv class="page-sub">Full audit trail per batch</div>
+    </div>div>
+  </main>select id="history-batch-select" onchange="renderHistory()" style="max-width:240px;padding:8px 12px">
+</div>    <option value="">Select a Batch...</option>
+        </select>
+<!-- LOG MODAL -->
+<div class="modal-overlay" id="logModal">
+  <div class="modal">mpty-state"><div class="empty-icon">📜</div><div class="empty-text">Select a batch to view its history</div></div>
+    <div class="modal-title">📥 Log Food Entry</div>
+    <div class="form-group">
+      <label>Order Number</label>
+      <input type="text" id="log-order-number" placeholder="e.g. ORD-24031">
+    </div>
+    <div class="form-row">
+      <div class="form-group">"logModal">
+        <label>Type</label>
+        <select id="log-type"> Log Food Entry</div>
+          <option value="in">Food IN (Received)</option>
+          <option value="out">Food OUT (Dispatched)</option>
+        </select>="text" id="log-order-number" placeholder="e.g. ORD-24031">
+      </div>
+      <div class="form-group">
+        <label>Handler</label>
+        <select id="log-handler-sel"></select>
+      </div>ect id="log-type">
+    </div><option value="in">Food IN (Received)</option>
+    <div class="form-group">">Food OUT (Dispatched)</option>
+      <label>Food Item / Batch Name</label>
+      <input type="text" id="log-item" placeholder="e.g. Tomatoes, Batch #TM-001">
+    </div> class="form-group">
+    <div class="form-row">bel>
+      <div class="form-group">r-sel"></select>
+        <label>Quantity</label>
+        <input type="number" id="log-qty" placeholder="0">
+      </div>ss="form-group">
+      <div class="form-group"> Name</label>
+        <label>Unit</label>="log-item" placeholder="e.g. Tomatoes, Batch #TM-001">
+        <select id="log-unit">
+          <option>kg</option><option>g</option><option>lbs</option>
+          <option>units</option><option>boxes</option><option>crates</option><option>liters</option>
+        </select>antity</label>
+      </div>ut type="number" id="log-qty" placeholder="0">
+    </div>v>
+    <div class="form-group">">
+      <label>Client Name</label>
+      <input type="text" id="log-client-name" placeholder="Client / Company Name">
+    </div><option>kg</option><option>g</option><option>lbs</option>
+    <div class="form-group">ion><option>boxes</option><option>crates</option><option>liters</option>
+      <label>Notes</label>
+      <textarea id="log-notes" placeholder="Any remarks..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('logModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitLog()">Log Entry</button>me">
+    </div>
+  </div> class="form-group">
+</div><label>Notes</label>
+      <textarea id="log-notes" placeholder="Any remarks..."></textarea>
+<!-- SAMPLE MODAL -->
+<div class="modal-overlay" id="sampleModal">
+  <div class="modal">btn btn-ghost" onclick="closeModal('logModal')">Cancel</button>
+    <div class="modal-title">🧪 Create New Sample</div>g()">Log Entry</button>
+    <div class="form-group">
+      <label>Food Item</label>
+      <input type="text" id="samp-item" placeholder="e.g. Mango Puree, Lot #MP-202">
+    </div>
+    <div class="form-row">
+      <div class="form-group">"sampleModal">
+        <label>Batch ID</label>
+        <input type="text" id="samp-batch" placeholder="Auto-generated if blank">
+      </div>ss="form-group">
+      <div class="form-group">
+        <label>Handler</label>amp-item" placeholder="e.g. Mango Puree, Lot #MP-202">
+        <select id="samp-handler"></select>
+      </div>ss="form-row">
+    </div> class="form-group">
+    <div class="form-row">abel>
+      <div class="form-group">"samp-batch" placeholder="Auto-generated if blank">
+        <label>Client Name</label>
+        <input type="text" id="samp-client" placeholder="e.g. Acme Foods Inc.">
+      </div>el>Handler</label>
+      <div class="form-group">er"></select>
+        <label>Costing</label>
+        <select id="samp-costing">
+          <option value="For Costing">For Costing</option>
+          <option value="With Costing">With Costing</option>
+          <option value="With Indicative Costing">With Indicative Costing</option>
+        </select>pe="text" id="samp-client" placeholder="e.g. Acme Foods Inc.">
+      </div>
+    </div> class="form-group">
+    <div class="form-group">l>
+      <label>Sample Description</label>
+      <textarea id="samp-desc" placeholder="Initial sample details, origin, observations..."></textarea>
+    </div><option value="With Costing">With Costing</option>
+    <div class="modal-actions">ndicative Costing">With Indicative Costing</option>
+      <button class="btn btn-ghost" onclick="closeModal('sampleModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitSample()">Create Sample</button>
+    </div>
+  </div> class="form-group">
+</div><label>Sample Description</label>
+      <textarea id="samp-desc" placeholder="Initial sample details, origin, observations..."></textarea>
+<!-- HANDLER MODAL -->
+<div class="modal-overlay" id="handlerModal">
+  <div class="modal">btn btn-ghost" onclick="closeModal('sampleModal')">Cancel</button>
+    <div class="modal-title">👤 Add Handler</div>bmitSample()">Create Sample</button>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="h-name" placeholder="Name">
+      </div> MODAL -->
+      <div class="form-group">"handlerModal">
+        <label>Role</label>
+        <select id="h-role">>👤 Add Handler</div>
+          <option>Quality Inspector</option>
+          <option>Warehouse Staff</option>
+          <option>Lab Technician</option>
+          <option>Supervisor</option>" placeholder="Name">
+          <option>Logistics Officer</option>
+          <option>Sanitation Staff</option>
+        </select>le</label>
+      </div>ect id="h-role">
+    </div><option>Quality Inspector</option>
+    <div class="form-group">Staff</option>
+      <label>Contact / ID</label>/option>
+      <input type="text" id="h-contact" placeholder="Employee ID or email">
+    </div><option>Logistics Officer</option>
+    <div class="modal-actions">aff</option>
+      <button class="btn btn-ghost" onclick="closeModal('handlerModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitHandler()">Add Handler</button>
+    </div>
+  </div> class="form-group">
+</div><label>Contact / ID</label>
+      <input type="text" id="h-contact" placeholder="Employee ID or email">
+<!-- ADVANCE STAGE MODAL -->
+<div class="modal-overlay" id="stageModal">
+  <div class="modal">btn btn-ghost" onclick="closeModal('handlerModal')">Cancel</button>
+    <div class="modal-title" id="stage-modal-title">Advance Stage</div>dler</button>
+    <div class="form-group">
+      <label>New Stage</label>
+      <select id="stage-select">
+        <option value="pending">Pending Approval</option>
+        <option value="sampling">Sampling</option>
+        <option value="testing">Testing</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>">Advance Stage</div>
+      </select>"form-group">
+    </div>el>New Stage</label>
+    <div class="form-group">ct">
+      <label>Costing</label>ng">Pending Approval</option>
+      <select id="stage-costing">Sampling</option>
+        <option value="For Costing">For Costing</option>
+        <option value="With Costing">With Costing</option>
+        <option value="With Indicative Costing">With Indicative Costing</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Handler</label>
+      <select id="stage-handler"></select>
+    </div>ption value="For Costing">For Costing</option>
+    <div class="form-group">Costing">With Costing</option>
+      <label>Notes / Findings</label>e Costing">With Indicative Costing</option>
+      <textarea id="stage-notes" placeholder="Test results, observations, approval notes..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('stageModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitStage()">Update Stage</button>
+    </div>
+  </div> class="form-group">
+</div><label>Notes / Findings</label>
+      <textarea id="stage-notes" placeholder="Test results, observations, approval notes..."></textarea>
+<!-- HANDLER HISTORY MODAL -->
+<div class="modal-overlay" id="handlerHistoryModal">
+  <div class="modal" style="max-width: 980px; width: min(980px, 92vw)">Cancel</button>
+    <div class="modal-title" id="handler-history-title">📜 Handler Entry History</div>
+    <div id="handler-history-content"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('handlerHistoryModal')">Close</button>
+    </div>
+  </div>DLER HISTORY MODAL -->
+</div>lass="modal-overlay" id="handlerHistoryModal">
+  <div class="modal" style="max-width: 980px; width: min(980px, 92vw)">
+<!-- TOAST -->="modal-title" id="handler-history-title">📜 Handler Entry History</div>
+<div class="toast-container" id="toast-container"></div>
+    <div class="modal-actions">
+<script>utton class="btn btn-ghost" onclick="closeModal('handlerHistoryModal')">Close</button>
+// ======== STATE ========
+let logs = [];
+let batches = [];
+let handlers = [];
+let activity = [];
+let notifications = [];iner" id="toast-container"></div>
+let activeBatchId = null;
+const STORAGE_KEY = 'foodchain-live-state-v1';
+const API_STATE_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/state' : '/api/state';
+let logs = [];
+const COLORS = ['#00e5a0','#4d9fff','#ff6b35','#f5c542','#ff4d6d','#a78bfa','#34d399'];
+let handlers = [];
+// ======== INIT ========
+async function init() {
+  await loadState();null;
+const STORAGE_KEY = 'foodchain-live-state-v1';
+  refreshAll();_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/state' : '/api/state';
+
+  // ClockRS = ['#00e5a0','#4d9fff','#ff6b35','#f5c542','#ff4d6d','#a78bfa','#34d399'];
+  setInterval(() => {
+    document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+  }, 1000);ion init() {
+  await loadState();
+}
+  refreshAll();
+async function saveState() {
+  const state = {
+    logs,rval(() => {
+    batches,.getElementById('clock').textContent = new Date().toLocaleTimeString();
+    handlers,
+    activity,
+    notifications
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  try { state = {
+    await fetch(API_STATE_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(state)
+    });ifications
+  } catch(_e) {
+    // Keep local copy when backend is offline.ify(state));
+  }ry {
+}   await fetch(API_STATE_URL, {
+      method: 'PUT',
+function applyState(parsed) {e': 'application/json' },
+  if(!parsed || typeof parsed !== 'object') return;
+  logs = (parsed.logs || []).map(l => ({ ...l, ts: new Date(l.ts) }));
+  batches = (parsed.batches || []).map(b => ({
+    ...b,ep local copy when backend is offline.
+    started: new Date(b.started),
+    updated: new Date(b.updated),
+    history: (b.history || []).map(ev => ({ ...ev, time: new Date(ev.time) }))
+  }));on applyState(parsed) {
+  handlers = parsed.handlers || [];object') return;
+  activity = (parsed.activity || []).map(a => ({ ...a, time: new Date(a.time) }));
+  notifications = (parsed.notifications || []).map(n => ({ ...n, time: new Date(n.time) }));
+}   ...b,
+    started: new Date(b.started),
+function clearStateInMemory() {),
+  logs = []; (b.history || []).map(ev => ({ ...ev, time: new Date(ev.time) }))
+  batches = [];
+  handlers = [];sed.handlers || [];
+  activity = [];rsed.activity || []).map(a => ({ ...a, time: new Date(a.time) }));
+  notifications = [];rsed.notifications || []).map(n => ({ ...n, time: new Date(n.time) }));
+}
+
+async function loadState() {) {
+  try {= [];
+    const res = await fetch(API_STATE_URL);
+    if(res.ok) {
+      const remoteState = await res.json();
+      applyState(remoteState);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
+      return;
+    } function loadState() {
+  } catch(_e) {
+    // Fall back to local copy._STATE_URL);
+  } if(res.ok) {
+      const remoteState = await res.json();
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(!raw) return;.setItem(STORAGE_KEY, JSON.stringify(remoteState));
+  try {eturn;
+    applyState(JSON.parse(raw));
+  } catch(_e) {
+    clearStateInMemory(); copy.
+  }
+}
+  const raw = localStorage.getItem(STORAGE_KEY);
+// ======== DATA HELPERS ========
+function genId(prefix) { return prefix + '-' + Date.now().toString(36).toUpperCase(); }
+    applyState(JSON.parse(raw));
+function createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes, ts) {
+  return {tateInMemory();
+    orderNumber: orderNumber || genId('ORD'),
+    type,
+    item,
+    qty,=== DATA HELPERS ========
+    unit,genId(prefix) { return prefix + '-' + Date.now().toString(36).toUpperCase(); }
+    handlerId,
+    clientName,Log(orderNumber, type, item, qty, unit, handlerId, clientName, notes, ts) {
+    notes,
+    ts: ts || new Date()mber || genId('ORD'),
+  };type,
+}   item,
+    qty,
+function createBatch(item, handlerId, batchId, clientName, costingMode) {
+  return {rId,
+    id: batchId || genId('BATCH'),
+    item,,
+    clientName: clientName || '—',
+    costingMode: costingMode || 'For Costing',
+    handlerId,
+    stage: 'pending',
+    started: new Date(),m, handlerId, batchId, clientName, costingMode) {
+    updated: new Date(),
+    history: [d || genId('BATCH'),
+      { stage:'received', handler: handlerId, time: new Date(), notes: 'Initial receipt. Sample queued.' },
+      { stage:'pending', handler: handlerId, time: new Date(), notes: 'Pending for approval.' }
+    ]ostingMode: costingMode || 'For Costing',
+  };handlerId,
+}   stage: 'pending',
+    started: new Date(),
+// ======== RENDER ========
+function refreshAll() {
+  updateStats();eceived', handler: handlerId, time: new Date(), notes: 'Initial receipt. Sample queued.' },
+  renderActivity();ing', handler: handlerId, time: new Date(), notes: 'Pending for approval.' }
+  renderNotifications();
+  renderRecentLogs();
+  renderPipelineOverview();
+  renderLogs();
+  renderPipeline();========
+  renderHandlers();() {
+  renderHistory();
+  updateSelects();;
+  updateDashDate();ns();
+} renderRecentLogs();
+  renderPipelineOverview();
+function updateDashDate() {
+  const el = document.getElementById('dash-date');
+  if(el) el.textContent = new Date().toLocaleDateString('en-PH', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+} renderHistory();
+  updateSelects();
+function updateStats() {
+  const today = new Date().toDateString();
+  const todayLogs = logs.filter(l => new Date(l.ts).toDateString() === today);
+  document.getElementById('stat-in').textContent = todayLogs.filter(l=>l.type==='in').length;
+  document.getElementById('stat-out').textContent = todayLogs.filter(l=>l.type==='out').length;
+  document.getElementById('stat-pipeline').textContent = batches.filter(b=>b.stage==='pending'||b.stage==='sampling'||b.stage==='testing').length;
+  const pendingCount = batches.filter(b=>b.stage==='pending').length;
+  const samplingCount = batches.filter(b=>b.stage==='sampling').length;
+  const approvedCount = batches.filter(b=>b.stage==='approved').length;
+  document.getElementById('stat-pending').textContent = pendingCount;
+  document.getElementById('stat-approved').textContent = approvedCount;today);
+  document.getElementById('pl-pending').textContent = pendingCount;(l=>l.type==='in').length;
+  document.getElementById('pl-sample').textContent = samplingCount;r(l=>l.type==='out').length;
+  document.getElementById('pl-test').textContent = batches.filter(b=>b.stage==='testing').length;.stage==='sampling'||b.stage==='testing').length;
+  document.getElementById('pl-approved').textContent = approvedCount;
+} const samplingCount = batches.filter(b=>b.stage==='sampling').length;
+  const approvedCount = batches.filter(b=>b.stage==='approved').length;
+function addActivity(color, text, meta) {.textContent = pendingCount;
+  activity.unshift({ color, text, meta, time: new Date() });rovedCount;
+  if(activity.length > 20) activity.pop();xtContent = pendingCount;
+} document.getElementById('pl-sample').textContent = samplingCount;
+  document.getElementById('pl-test').textContent = batches.filter(b=>b.stage==='testing').length;
+function pushNotification(title, details) {xtContent = approvedCount;
+  notifications.unshift({ title, details, time: new Date(), unread: true });
+  if(notifications.length > 50) notifications.pop();
+  renderNotifications();or, text, meta) {
+} activity.unshift({ color, text, meta, time: new Date() });
+  if(activity.length > 20) activity.pop();
+function renderNotifications() {
+  const panel = document.getElementById('notif-panel');
+  const countEl = document.getElementById('notif-count');
+  if(!panel || !countEl) return; details, time: new Date(), unread: true });
+  const unread = notifications.filter(n => n.unread).length;
+  countEl.textContent = unread;
+  countEl.style.display = unread ? 'inline-flex' : 'none';
+  if(!notifications.length) {
+    panel.innerHTML = '<div class="notif-item"><div class="notif-title">No notifications yet</div><div class="notif-meta">New food log and sample inputs will appear here</div></div>';
+    return;el = document.getElementById('notif-panel');
+  }onst countEl = document.getElementById('notif-count');
+  panel.innerHTML = notifications.slice(0, 12).map(n => `
+    <div class="notif-item">ns.filter(n => n.unread).length;
+      <div class="notif-title">${n.title}</div>
+      <div class="notif-meta">${n.details} · ${fmtDateTime(n.time)}</div>
+    </div>fications.length) {
+  `).join('');rHTML = '<div class="notif-item"><div class="notif-title">No notifications yet</div><div class="notif-meta">New food log and sample inputs will appear here</div></div>';
+}   return;
+  }
+function toggleNotifications() {s.slice(0, 12).map(n => `
+  const panel = document.getElementById('notif-panel');
+  if(!panel) return;tif-title">${n.title}</div>
+  panel.classList.toggle('open');.details} · ${fmtDateTime(n.time)}</div>
+  if(panel.classList.contains('open')) {
+    notifications = notifications.map(n => ({ ...n, unread: false }));
+    renderNotifications();
+    saveState();
+  }ction toggleNotifications() {
+} const panel = document.getElementById('notif-panel');
+  if(!panel) return;
+function renderActivity() {pen');
+  const feed = document.getElementById('activity-feed');
+  if(!activity.length) {fications.map(n => ({ ...n, unread: false }));
+    feed.innerHTML = '<div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">Waiting for activity...</div></div>';
+    return;te();
+  }
+  feed.innerHTML = activity.slice(0,8).map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot ${a.color}"></div>
+      <div class="activity-content">Id('activity-feed');
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-meta">${a.meta} · ${fmtTime(a.time)}</div>📡</div><div class="empty-text">Waiting for activity...</div></div>';
+      </div>
+    </div>
+  `).join('');ML = activity.slice(0,8).map(a=>`
+}   <div class="activity-item">
+      <div class="activity-dot ${a.color}"></div>
+function renderRecentLogs() {ntent">
+  const tbody = document.getElementById('recent-logs-tbody');
+  const recent = logs.slice(0,6);">${a.meta} · ${fmtTime(a.time)}</div>
+  document.getElementById('log-count-badge').textContent = logs.length + ' entries';
+  if(!recent.length) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px">No logs yet</td></tr>'; return; }
+  tbody.innerHTML = recent.map(l => {
+    const h = getHandler(l.handlerId);
+    return `<tr>
+      <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
+      <td><strong style="color:var(--text)">${l.item}</strong></td>
+      <td><span class="badge badge-${l.type}">${l.type.toUpperCase()}</span></td>
+      <td class="qty-cell">${l.qty} ${l.unit}</td>ontent = logs.length + ' entries';
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>g:24px">No logs yet</td></tr>'; return; }
+      <td style="color:var(--text-dim)">${l.clientName || l.source || '—'}</td>
+      <td class="id-cell">${fmtTime(l.ts)}</td>
+    </tr>`;`<tr>
+  }).join('');s="id-cell">${l.orderNumber || l.id || '—'}</td>
+}     <td><strong style="color:var(--text)">${l.item}</strong></td>
+      <td><span class="badge badge-${l.type}">${l.type.toUpperCase()}</span></td>
+function renderPipelineOverview() { ${l.unit}</td>
+  const tbody = document.getElementById('pipeline-overview-tbody');istory('${h.id}')">${h.name}</button>` : '—'}</td>
+  if(!batches.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">No batches</td></tr>'; return; }
+  tbody.innerHTML = batches.map(b => {ts)}</td>
+    const h = getHandler(b.handlerId);
+    return `<tr>
+      <td class="id-cell">${b.id}</td>
+      <td><strong style="color:var(--text)">${b.item}</strong></td>
+      <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
+      <td>${stageBadge(b.stage)}</td>ML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">No batches</td></tr>'; return; }
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td class="id-cell">${fmtRelTime(b.started)}</td>
+      <td>${stageBadge(b.stage)}</td>
+    </tr>`;lass="id-cell">${b.id}</td>
+  }).join('');ong style="color:var(--text)">${b.item}</strong></td>
+}     <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
+function renderLogs() {b.stage)}</td>
+  const tbody = document.getElementById('logs-tbody');"openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+  const search = (document.getElementById('log-search')?.value||'').toLowerCase();
+  const typeF = document.getElementById('log-filter-type')?.value||'';
+  const handlerF = document.getElementById('log-filter-handler')?.value||'';
+  let filtered = logs.filter(l => {
+    const h = getHandler(l.handlerId);
+    const s = (l.item + (h?h.name:'')).toLowerCase();
+    return (!search || s.includes(search)) &&
+           (!typeF || l.type === typeF) &&ogs-tbody');
+           (!handlerF || l.handlerId === handlerF);ch')?.value||'').toLowerCase();
+  });st typeF = document.getElementById('log-filter-type')?.value||'';
+  if(!filtered.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px">No entries found</td></tr>'; return; }
+  tbody.innerHTML = filtered.map(l => {
+    const h = getHandler(l.handlerId);
+    return `<tr>.item + (h?h.name:'')).toLowerCase();
+      <td class="id-cell">${l.orderNumber || l.id || '—'}</td>
+      <td class="id-cell">${fmtDateTime(l.ts)}</td>
+      <td><strong style="color:var(--text)">${l.item}</strong></td>
+      <td><span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span></td>
+      <td class="qty-cell">${l.qty} ${l.unit}</td>d colspan="8" style="text-align:center;color:var(--text-muted);padding:32px">No entries found</td></tr>'; return; }
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td style="color:var(--text-dim)">${l.clientName || l.source || '—'}</td>
+      <td style="color:var(--text-muted);font-size:12px">${l.notes||'—'}</td>
+    </tr>`;lass="id-cell">${l.orderNumber || l.id || '—'}</td>
+  }).join('');s="id-cell">${fmtDateTime(l.ts)}</td>
+}     <td><strong style="color:var(--text)">${l.item}</strong></td>
+      <td><span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span></td>
+function renderPipeline() {${l.qty} ${l.unit}</td>
+  const tbody = document.getElementById('pipeline-tbody');nHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+  const stageF = document.getElementById('pl-filter')?.value||'';e || '—'}</td>
+  let filtered = batches.filter(b => !stageF || b.stage === stageF);'—'}</td>
+  if(!filtered.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:32px">No batches</td></tr>'; return; }
+  tbody.innerHTML = filtered.map(b => {
+    const h = getHandler(b.handlerId);
+    return `<tr>
+      <td class="id-cell">${b.id}</td>
+      <td><strong style="color:var(--text)">${b.item}</strong></td>
+      <td style="color:var(--text-dim)">${b.clientName || '—'}</td>
+      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
+      <td>${stageBadge(b.stage)}</td>TML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:32px">No batches</td></tr>'; return; }
+      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+      <td class="id-cell">${fmtDateTime(b.started)}</td>
+      <td class="id-cell">${fmtRelTime(b.updated)}</td>
+      <td>class="id-cell">${b.id}</td>
+        <button class="btn btn-ghost btn-sm" onclick="openStageModal('${b.id}')">⟳ Update</button>
+        <button class="btn btn-ghost btn-sm" onclick="viewHistory('${b.id}')">📜 History</button>
+      </td>tyle="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
+    </tr>`;{stageBadge(b.stage)}</td>
+  }).join('');? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '—'}</td>
+}     <td class="id-cell">${fmtDateTime(b.started)}</td>
+      <td class="id-cell">${fmtRelTime(b.updated)}</td>
+function renderHandlers() {
+  const grid = document.getElementById('handler-grid');penStageModal('${b.id}')">⟳ Update</button>
+  if(!handlers.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">No handlers yet</div></div>'; return; }
+  grid.innerHTML = handlers.map(h => {
+    const hLogs = logs
+      .filter(l => l.handlerId === h.id)
+      .map(l => ({
+        source: 'Food Log',
+        time: new Date(l.ts),
+        id: l.orderNumber || l.id || '—',andler-grid');
+        item: l.item,) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">👤</div><div class="empty-text">No handlers yet</div></div>'; return; }
+        statusHtml: `<span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span>`,
+        qty: `${l.qty} ${l.unit}`,
+        client: l.clientName || '—',.id)
+        notes: l.notes || '—'
+      }));urce: 'Food Log',
+        time: new Date(l.ts),
+    const hBatches = batches l.id || '—',
+      .filter(b => b.handlerId === h.id)
+      .map(b => ({: `<span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span>`,
+        source: 'Pipeline',unit}`,
+        time: new Date(b.started),',
+        id: b.id,notes || '—'
+        item: b.item,
+        statusHtml: stageBadge(b.stage),
+        qty: '—',s = batches
+        client: b.clientName || '—',.id)
+        notes: b.history?.[0]?.notes || `${stageLabel(b.stage)} update`
+      }));urce: 'Pipeline',
+        time: new Date(b.started),
+    const combined = [...hLogs, ...hBatches].sort((a, b) => b.time - a.time);
+        item: b.item,
+    const initials = h.name.split(' ').map(n=>n[0]).join('').toUpperCase();
+    return `<div class="handler-card">
+      <div class="handler-avatar" style="background:${h.color}22;color:${h.color}">${initials}</div>
+      <div class="handler-name"><button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button></div>
+      <div class="handler-role">${h.role}</div>
+      <div class="handler-stats">
+        <div>bined = [...hLogs, ...hBatches].sort((a, b) => b.time - a.time);
+          <div class="handler-stat-val" style="color:${h.color}">${hLogs.length}</div>
+          <div class="handler-stat-lbl">Logs</div>).join('').toUpperCase();
+        </div>iv class="handler-card">
+        <div>ass="handler-avatar" style="background:${h.color}22;color:${h.color}">${initials}</div>
+          <div class="handler-stat-val" style="color:${h.color}">${hBatches.length}</div>'${h.id}')">${h.name}</button></div>
+          <div class="handler-stat-lbl">Batches</div>
+        </div>ss="handler-stats">
+      </div>>
+      <div class="chip-row">r-stat-val" style="color:${h.color}">${hLogs.length}</div>
+        <span class="chip">${h.contact}</span>div>
+        <span class="chip">${h.id}</span>
+      </div>>
+    </div>`;iv class="handler-stat-val" style="color:${h.color}">${hBatches.length}</div>
+  }).join(''); class="handler-stat-lbl">Batches</div>
+}       </div>
+      </div>
+function renderHistory() {">
+  const sel = document.getElementById('history-batch-select');
+  const content = document.getElementById('history-content');
+  const batchId = sel ? sel.value : '';
+    </div>`;
+  // Update options
+  if(sel) {
+    sel.innerHTML = '<option value="">Select a Batch...</option>' +
+      batches.map(b=>`<option value="${b.id}" ${b.id===batchId?'selected':''}>${b.id} — ${b.item}</option>`).join('');
+  }onst sel = document.getElementById('history-batch-select');
+  const content = document.getElementById('history-content');
+  if(!batchId) {= sel ? sel.value : '';
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📜</div><div class="empty-text">Select a batch to view its history</div></div>';
+    return; options
+  }f(sel) {
+  const batch = batches.find(b=>b.id===batchId);atch...</option>' +
+  if(!batch) { content.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><div class="empty-text">Batch not found</div></div>'; return; }
+  }
+  content.innerHTML = `
+    <div class="panel" style="margin-bottom:20px">
+      <div class="panel-header">ass="empty-state"><div class="empty-icon">📜</div><div class="empty-text">Select a batch to view its history</div></div>';
+        <div>
+          <div class="panel-title">${batch.id} — ${batch.item}</div>
+          <div style="color:var(--text-muted);font-size:12px;font-family:'DM Mono',monospace;margin-top:4px">Current stage: ${batch.stage.toUpperCase()}</div>
+        </div> content.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div><div class="empty-text">Batch not found</div></div>'; return; }
+        ${stageBadge(batch.stage)}
+      </div>nerHTML = `
+      <div class="panel-body">margin-bottom:20px">
+        <div class="timeline">">
+          ${batch.history.map(ev => {
+            const h = getHandler(ev.handler);} — ${batch.item}</div>
+            return `<div class="timeline-item">ont-size:12px;font-family:'DM Mono',monospace;margin-top:4px">Current stage: ${batch.stage.toUpperCase()}</div>
+              <div class="timeline-dot ${ev.stage}"></div>
+              <div class="timeline-card">
+                <div class="timeline-header">
+                  <div class="timeline-label">${stageLabel(ev.stage)}</div>
+                  <div class="timeline-time">${fmtDateTime(ev.time)}</div>
+                </div>ory.map(ev => {
+                <div class="timeline-detail">${ev.notes||'—'}</div>
+                <div class="timeline-handler">👤 ${h ? h.name + ' · ' + h.role : 'Unknown handler'}</div>
+              </div>lass="timeline-dot ${ev.stage}"></div>
+            </div>`;lass="timeline-card">
+          }).join('')}lass="timeline-header">
+        </div>    <div class="timeline-label">${stageLabel(ev.stage)}</div>
+      </div>      <div class="timeline-time">${fmtDateTime(ev.time)}</div>
+    </div>`;    </div>
+}               <div class="timeline-detail">${ev.notes||'—'}</div>
+                <div class="timeline-handler">👤 ${h ? h.name + ' · ' + h.role : 'Unknown handler'}</div>
+function viewHistory(batchId) {
+  document.getElementById('history-batch-select').value = batchId;
+  renderHistory();'')}
+  showPage('history', document.querySelector('.nav-btn:nth-child(6)'));
+}     </div>
+    </div>`;
+function openHandlerHistory(handlerId) {
+  const handler = getHandler(handlerId);
+  if(!handler) return;atchId) {
+  const content = document.getElementById('handler-history-content');
+  const title = document.getElementById('handler-history-title');
+  const handlerLogs = logsment.querySelector('.nav-btn:nth-child(6)'));
+    .filter(l => l.handlerId === handlerId)
+    .map(l => ({
+      source: 'Food Log',ry(handlerId) {
+      time: new Date(l.ts),r(handlerId);
+      id: l.orderNumber || l.id || '—',
+      item: l.item,ocument.getElementById('handler-history-content');
+      statusHtml: `<span class="badge badge-${l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span>`,
+      qty: `${l.qty} ${l.unit}`,
+      client: l.clientName || '—',andlerId)
+      notes: l.notes || '—'
+    }));urce: 'Food Log',
+      time: new Date(l.ts),
+  const handlerPipeline = batches.flatMap(b =>
+    (b.history || [])
+      .filter(ev => ev.handler === handlerId){l.type}">${l.type === 'in' ? '▲ IN' : '▼ OUT'}</span>`,
+      .map(ev => ({} ${l.unit}`,
+        source: 'Pipeline',|| '—',
+        time: new Date(ev.time),
+        id: b.id,
+        item: b.item,
+        statusHtml: stageBadge(ev.stage),(b =>
+        qty: '—', [])
+        client: b.clientName || '—',andlerId)
+        notes: ev.notes || `${stageLabel(ev.stage)} update`
+      }))ource: 'Pipeline',
+  );    time: new Date(ev.time),
+        id: b.id,
+  const combined = [...handlerLogs, ...handlerPipeline].sort((a, b) => b.time - a.time);
+        statusHtml: stageBadge(ev.stage),
+  title.textContent = `📜 ${handler.name} — Full Activity History`;
+  if(!combined.length) {Name || '—',
+    content.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No log or pipeline history yet for this handler</div></div>';
+    openModal('handlerHistoryModal');
+    return;
+  }
+  const combined = [...handlerLogs, ...handlerPipeline].sort((a, b) => b.time - a.time);
+  content.innerHTML = `
+    <div class="table-wrap" style="max-height:55vh;overflow:auto">;
+      <table>d.length) {
+        <thead><tr><th>Source</th><th>Ref</th><th>Timestamp</th><th>Item</th><th>Status</th><th>Qty</th><th>Client Name</th><th>Notes</th></tr></thead>er</div></div>';
+        <tbody>handlerHistoryModal');
+          ${combined.map(e => `
+            <tr>
+              <td><span class="badge ${e.source === 'Pipeline' ? 'badge-sample' : 'badge-in'}">${e.source}</span></td>
+              <td class="id-cell">${e.id}</td>
+              <td class="id-cell">${fmtDateTime(e.time)}</td>uto">
+              <td><strong style="color:var(--text)">${e.item}</strong></td>
+              <td>${e.statusHtml}</td>Ref</th><th>Timestamp</th><th>Item</th><th>Status</th><th>Qty</th><th>Client Name</th><th>Notes</th></tr></thead>
+              <td class="qty-cell">${e.qty}</td>
+              <td style="color:var(--text-dim)">${e.client}</td>
+              <td style="color:var(--text-muted);font-size:12px">${e.notes}</td>
+            </tr>><span class="badge ${e.source === 'Pipeline' ? 'badge-sample' : 'badge-in'}">${e.source}</span></td>
+          `).join('')}s="id-cell">${e.id}</td>
+        </tbody>d class="id-cell">${fmtDateTime(e.time)}</td>
+      </table><td><strong style="color:var(--text)">${e.item}</strong></td>
+    </div>`;  <td>${e.statusHtml}</td>
+  openModal('handlerHistoryModal');${e.qty}</td>
+}             <td style="color:var(--text-dim)">${e.client}</td>
+              <td style="color:var(--text-muted);font-size:12px">${e.notes}</td>
+// ======== SELECTS ========
+function updateSelects() {
+  const selIds = ['log-handler-sel','samp-handler','stage-handler','log-filter-handler'];
+  selIds.forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;rHistoryModal');
+    const cur = el.value;
+    if(id === 'log-filter-handler') {
+      el.innerHTML = '<option value="">All Handlers</option>' + handlers.map(h=>`<option value="${h.id}" ${h.id===cur?'selected':''}>${h.name}</option>`).join('');
+    } else {ateSelects() {
+      el.innerHTML = handlers.map(h=>`<option value="${h.id}" ${h.id===cur?'selected':''}>${h.name}</option>`).join('');
+    }Ids.forEach(id => {
+  });onst el = document.getElementById(id);
+  // Update history select
+  const hSel = document.getElementById('history-batch-select');
+  if(hSel) {= 'log-filter-handler') {
+    const cur = hSel.value;on value="">All Handlers</option>' + handlers.map(h=>`<option value="${h.id}" ${h.id===cur?'selected':''}>${h.name}</option>`).join('');
+    hSel.innerHTML = '<option value="">Select a Batch...</option>' + batches.map(b=>`<option value="${b.id}" ${b.id===cur?'selected':''}>${b.id} — ${b.item}</option>`).join('');
+  }   el.innerHTML = handlers.map(h=>`<option value="${h.id}" ${h.id===cur?'selected':''}>${h.name}</option>`).join('');
+}   }
+  });
+// ======== SUBMIT ========
+function submitLog() {t.getElementById('history-batch-select');
+  const orderNumber = document.getElementById('log-order-number').value.trim();
+  const type = document.getElementById('log-type').value;
+  const handlerId = document.getElementById('log-handler-sel').value;batches.map(b=>`<option value="${b.id}" ${b.id===cur?'selected':''}>${b.id} — ${b.item}</option>`).join('');
+  const item = document.getElementById('log-item').value.trim();
+  const qty = parseFloat(document.getElementById('log-qty').value);
+  const unit = document.getElementById('log-unit').value;
+  const clientName = document.getElementById('log-client-name').value.trim();
+  const notes = document.getElementById('log-notes').value.trim();
+  if(!orderNumber || !item || !qty || !handlerId) { toast('error','Fill in all required fields'); return; }
+  const log = createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes);
+  logs.unshift(log);document.getElementById('log-handler-sel').value;
+  const h = getHandler(handlerId);ById('log-item').value.trim();
+  addActivity(type==='in'?'green':'red', `${h?h.name:'?'} logged ${qty} ${unit} of ${item} (${type.toUpperCase()})`, 'Food log');
+  pushNotification('New Food Log Input', `${item} (${type.toUpperCase()}) by ${h ? h.name : 'Unknown handler'}`);
+  closeModal('logModal');ment.getElementById('log-client-name').value.trim();
+  document.getElementById('log-order-number').value='';lue.trim();
+  document.getElementById('log-item').value='';d) { toast('error','Fill in all required fields'); return; }
+  document.getElementById('log-qty').value='';m, qty, unit, handlerId, clientName, notes);
+  document.getElementById('log-client-name').value='';
+  document.getElementById('log-notes').value='';
+  toast('success', `Logged: ${item} ${type.toUpperCase()}`);gged ${qty} ${unit} of ${item} (${type.toUpperCase()})`, 'Food log');
+  refreshAll();ion('New Food Log Input', `${item} (${type.toUpperCase()}) by ${h ? h.name : 'Unknown handler'}`);
+  saveState();logModal');
+} document.getElementById('log-order-number').value='';
+  document.getElementById('log-item').value='';
+function submitSample() {('log-qty').value='';
+  const item = document.getElementById('samp-item').value.trim();
+  const handlerId = document.getElementById('samp-handler').value;
+  const clientName = document.getElementById('samp-client').value.trim();
+  const costingMode = document.getElementById('samp-costing').value;
+  const desc = document.getElementById('samp-desc').value.trim();
+  let batchId = document.getElementById('samp-batch').value.trim() || genId('BATCH');
+  if(!item || !handlerId || !clientName) { toast('error','Fill in all required fields'); return; }
+  const batch = createBatch(item, handlerId, batchId, clientName, costingMode);
+  batch.history[0].notes = desc || 'Sample created.';alue.trim();
+  batches.unshift(batch);ent.getElementById('samp-handler').value;
+  const h = getHandler(handlerId);lementById('samp-client').value.trim();
+  addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline · ${costingMode}`);
+  pushNotification('New Sample Input', `${batchId} for ${item} (${clientName})`);
+  closeModal('sampleModal');ElementById('samp-batch').value.trim() || genId('BATCH');
+  document.getElementById('samp-item').value='';('error','Fill in all required fields'); return; }
+  document.getElementById('samp-batch').value='';hId, clientName, costingMode);
+  document.getElementById('samp-client').value='';.';
+  document.getElementById('samp-costing').value='For Costing';
+  document.getElementById('samp-desc').value='';
+  toast('success', `Sample created: ${batchId}`);mple ${batchId} for ${item} (${clientName})`, `Pipeline · ${costingMode}`);
+  refreshAll();ion('New Sample Input', `${batchId} for ${item} (${clientName})`);
+  saveState();sampleModal');
+} document.getElementById('samp-item').value='';
+  document.getElementById('samp-batch').value='';
+function submitHandler() {'samp-client').value='';
+  const name = document.getElementById('h-name').value.trim();
+  const role = document.getElementById('h-role').value;
+  const contact = document.getElementById('h-contact').value.trim();
+  if(!name) { toast('error','Enter handler name'); return; }
+  const h = {;
+    id: genId('H'),
+    name, role,
+    contact: contact || '—',
+    color: COLORS[handlers.length % COLORS.length]alue.trim();
+  };nst role = document.getElementById('h-role').value;
+  handlers.push(h);ocument.getElementById('h-contact').value.trim();
+  addActivity('orange', `New handler added: ${name} (${role})`, 'System');
+  closeModal('handlerModal');
+  document.getElementById('h-name').value='';
+  document.getElementById('h-contact').value='';
+  toast('success', `Handler added: ${name}`);
+  refreshAll();RS[handlers.length % COLORS.length]
+  saveState();
+} handlers.push(h);
+  addActivity('orange', `New handler added: ${name} (${role})`, 'System');
+function openStageModal(batchId) {
+  activeBatchId = batchId;'h-name').value='';
+  const batch = batches.find(b=>b.id===batchId);
+  document.getElementById('stage-modal-title').textContent = `⟳ Update: ${batchId}`;
+  document.getElementById('stage-costing').value = batch?.costingMode || 'For Costing';
+  updateSelects();
+  openModal('stageModal');
+}
+function openStageModal(batchId) {
+function submitStage() {d;
+  const batch = batches.find(b=>b.id===activeBatchId);
+  if(!batch) return;tById('stage-modal-title').textContent = `⟳ Update: ${batchId}`;
+  const stage = document.getElementById('stage-select').value;ingMode || 'For Costing';
+  const costingMode = document.getElementById('stage-costing').value;
+  const handlerId = document.getElementById('stage-handler').value;
+  const notes = document.getElementById('stage-notes').value.trim();
+
+  batch.stage = stage; {
+  batch.costingMode = costingMode;id===activeBatchId);
+  batch.handlerId = handlerId;
+  batch.updated = new Date();lementById('stage-select').value;
+  batch.history.push({document.getElementById('stage-costing').value;
+    stage,ndlerId = document.getElementById('stage-handler').value;
+    handler: handlerId,t.getElementById('stage-notes').value.trim();
+    time: new Date(),
+    notes: notes || 'Stage updated.',
+    costingModeMode = costingMode;
+  });ch.handlerId = handlerId;
+  batch.updated = new Date();
+  const h = getHandler(handlerId);
+  const stageColors = { sampling:'blue', testing:'orange', approved:'green', rejected:'red' };
+  addActivity(stageColors[stage]||'blue', `${batch.id} (${batch.item}) moved to ${stage.toUpperCase()} by ${h?h.name:'?'}`, 'Pipeline update');
+  closeModal('stageModal');
+  document.getElementById('stage-notes').value='';
+  toast('success', `Batch ${batch.id} → ${stage.toUpperCase()}`);
+  refreshAll();
+  saveState();
+} const h = getHandler(handlerId);
+  const stageColors = { sampling:'blue', testing:'orange', approved:'green', rejected:'red' };
+// ======== HELPERS ========age]||'blue', `${batch.id} (${batch.item}) moved to ${stage.toUpperCase()} by ${h?h.name:'?'}`, 'Pipeline update');
+function getHandler(id) { return handlers.find(h=>h.id===id); }
+  document.getElementById('stage-notes').value='';
+function stageBadge(stage) {batch.id} → ${stage.toUpperCase()}`);
+  const map = { sampling:'badge-sample', testing:'badge-test', approved:'badge-approved', rejected:'badge-rejected', received:'badge-in', processing:'badge-processing' };
+  const labelMap = { pending:'PENDING APPROVAL' };
+  return `<span class="badge ${map[stage]||'badge-pending'}">${labelMap[stage] || stage.toUpperCase()}</span>`;
+}
+// ======== HELPERS ========
+function stageLabel(stage) {turn handlers.find(h=>h.id===id); }
+  const map = { received:'📦 Received', pending:'⏳ Pending Approval', sampling:'🔬 Sampling', testing:'🧪 Testing', approved:'✅ Approved', rejected:'❌ Rejected', processing:'⚙️ Processing' };
+  return map[stage] || stage;
+} const map = { sampling:'badge-sample', testing:'badge-test', approved:'badge-approved', rejected:'badge-rejected', received:'badge-in', processing:'badge-processing' };
+  const labelMap = { pending:'PENDING APPROVAL' };
+function fmtTime(d) {="badge ${map[stage]||'badge-pending'}">${labelMap[stage] || stage.toUpperCase()}</span>`;
+  const date = d instanceof Date ? d : new Date(d);
+  return date.toLocaleTimeString('en-PH', { hour:'2-digit', minute:'2-digit' });
+}unction stageLabel(stage) {
+  const map = { received:'📦 Received', pending:'⏳ Pending Approval', sampling:'🔬 Sampling', testing:'🧪 Testing', approved:'✅ Approved', rejected:'❌ Rejected', processing:'⚙️ Processing' };
+function fmtDateTime(d) {age;
+  const date = d instanceof Date ? d : new Date(d);
+  return date.toLocaleDateString('en-PH',{month:'short',day:'numeric'}) + ' ' + fmtTime(date);
+}unction fmtTime(d) {
+  const date = d instanceof Date ? d : new Date(d);
+function fmtRelTime(d) {meString('en-PH', { hour:'2-digit', minute:'2-digit' });
+  const date = d instanceof Date ? d : new Date(d);
+  const diff = Math.floor((Date.now() - date)/1000);
+  if(diff < 60) return diff + 's ago';
+  if(diff < 3600) return Math.floor(diff/60) + 'm ago';
+  if(diff < 86400) return Math.floor(diff/3600) + 'h ago';y:'numeric'}) + ' ' + fmtTime(date);
+  return Math.floor(diff/86400) + 'd ago';
+}
+function fmtRelTime(d) {
+// ======== NAVIGATION ========e ? d : new Date(d);
+function showPage(name, btn) {e.now() - date)/1000);
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');go';
+  if(name==='history') renderHistory();
+  if(name==='pipeline') renderPipeline();
+  updateStats();GATION ========
+}unction showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+// ======== MODAL ========'page-'+name).classList.add('active');
+function openModal(id) {All('.nav-btn').forEach(b=>b.classList.remove('active'));
+  updateSelects();sList.add('active');
+  document.getElementById(id).classList.add('open');
+} if(name==='pipeline') renderPipeline();
+  updateStats();
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});pdateSelects();
+  document.getElementById(id).classList.add('open');
+document.addEventListener('click', e => {
+  const wrap = e.target.closest('.notif-wrap');
+  if(!wrap) {eModal(id) { document.getElementById(id).classList.remove('open'); }
+    const panel = document.getElementById('notif-panel');
+    if(panel) panel.classList.remove('open');orEach(m => {
+  }.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+window.addEventListener('storage', e => {
+  if(e.key === STORAGE_KEY) {st('.notif-wrap');
+    loadState().then(refreshAll);
+  } const panel = document.getElementById('notif-panel');
+}); if(panel) panel.classList.remove('open');
+  }
+// ======== TOAST ========
+function toast(type, msg) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;;
+  t.innerHTML = `<span class="toast-icon">${type==='success'?'✓':'!'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(), 3500);
+}/ ======== TOAST ========
+function toast(type, msg) {
+function refreshDashboard() {ntById('toast-container');
+  refreshAll();ument.createElement('div');
+  toast('success', 'Dashboard refreshed');
+} t.innerHTML = `<span class="toast-icon">${type==='success'?'✓':'!'}</span>${msg}`;
+  c.appendChild(t);
+// ======== START ========), 3500);
+init();
+document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+</script>refreshDashboard() {
+</body>shAll();
+</html>('success', 'Dashboard refreshed');
+}
+
+// ======== START ========
+init();
+document.getElementById('clock').textContent = new Date().toLocaleTimeString();
+</script>
+</body>
+</html>
+
+
+
+
+
