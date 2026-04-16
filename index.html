@@ -778,7 +778,7 @@
         <button class="btn btn-ghost" onclick="refreshDashboard()">&#x21BB; Refresh</button>
       </div>
 
-      <div class="stats-grid" style="grid-template-columns: repeat(5, 1fr)">
+      <div class="stats-grid" style="grid-template-columns: repeat(6, 1fr)">
         <div class="stat-card green">
           <div class="stat-label">Food IN Today</div>
           <div class="stat-value" id="stat-in">0</div>
@@ -803,6 +803,11 @@
           <div class="stat-label">Approved</div>
           <div class="stat-value" id="stat-approved">0</div>
           <div class="stat-delta">ready / accepted</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Rejected</div>
+          <div class="stat-value" id="stat-rejected">0</div>
+          <div class="stat-delta">not accepted</div>
         </div>
       </div>
 
@@ -889,7 +894,7 @@
         <button class="btn btn-primary" onclick="openModal('sampleModal')">+ New Sample</button>
       </div>
 
-      <div class="stats-grid" style="grid-template-columns: repeat(4,1fr)">
+      <div class="stats-grid" style="grid-template-columns: repeat(5,1fr)">
         <div class="stat-card blue">
           <div class="stat-label">Pending Approval</div>
           <div class="stat-value" id="pl-pending">0</div>
@@ -905,6 +910,10 @@
         <div class="stat-card green">
           <div class="stat-label">Approved</div>
           <div class="stat-value" id="pl-approved">0</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-label">Rejected</div>
+          <div class="stat-value" id="pl-rejected">0</div>
         </div>
       </div>
 
@@ -1040,6 +1049,7 @@
         <select id="samp-costing">
           <option value="For Costing">For Costing</option>
           <option value="With Costing">With Costing</option>
+          <option value="With Indicative Costing">With Indicative Costing</option>
         </select>
       </div>
     </div>
@@ -1103,6 +1113,14 @@
     <div class="form-group">
       <label>Handler</label>
       <select id="stage-handler"></select>
+    </div>
+    <div class="form-group">
+      <label>Costing</label>
+      <select id="stage-costing">
+        <option value="For Costing">For Costing</option>
+        <option value="With Costing">With Costing</option>
+        <option value="With Indicative Costing">With Indicative Costing</option>
+      </select>
     </div>
     <div class="form-group">
       <label>Notes / Findings</label>
@@ -1254,6 +1272,10 @@ function createBatch(item, handlerId, batchId, clientName, costingMode) {
 }
 
 // ======== RENDER ========
+
+function formatCostingMode(costingMode) {
+  return costingMode || 'For Costing';
+}
 function refreshAll() {
   updateStats();
   renderActivity();
@@ -1282,12 +1304,15 @@ function updateStats() {
   const pendingCount = batches.filter(b=>b.stage==='pending').length;
   const samplingCount = batches.filter(b=>b.stage==='sampling').length;
   const approvedCount = batches.filter(b=>b.stage==='approved').length;
+  const rejectedCount = batches.filter(b=>b.stage==='rejected').length;
   document.getElementById('stat-pending').textContent = pendingCount;
   document.getElementById('stat-approved').textContent = approvedCount;
+  document.getElementById('stat-rejected').textContent = rejectedCount;
   document.getElementById('pl-pending').textContent = pendingCount;
   document.getElementById('pl-sample').textContent = samplingCount;
   document.getElementById('pl-test').textContent = batches.filter(b=>b.stage==='testing').length;
   document.getElementById('pl-approved').textContent = approvedCount;
+  document.getElementById('pl-rejected').textContent = rejectedCount;
 }
 
 function addActivity(color, text, meta) {
@@ -1376,7 +1401,7 @@ function renderPipelineOverview() {
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
       <td style="color:var(--text-dim)">${b.clientName || '-'}</td>
-      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
+      <td style="color:var(--text-dim)">${formatCostingMode(b.costingMode)}</td>
       <td>${stageBadge(b.stage)}</td>
       <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
       <td class="id-cell">${fmtRelTime(b.started)}</td>
@@ -1424,7 +1449,7 @@ function renderPipeline() {
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
       <td style="color:var(--text-dim)">${b.clientName || '-'}</td>
-      <td style="color:var(--text-dim)">${b.costingMode || 'For Costing'}</td>
+      <td style="color:var(--text-dim)">${formatCostingMode(b.costingMode)}</td>
       <td>${stageBadge(b.stage)}</td>
       <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
       <td class="id-cell">${fmtDateTime(b.started)}</td>
@@ -1684,6 +1709,7 @@ function openStageModal(batchId) {
   const batch = batches.find(b=>b.id===batchId);
   document.getElementById('stage-modal-title').textContent = `Update: ${batchId}`;
   updateSelects();
+  document.getElementById('stage-costing').value = batch?.costingMode || 'For Costing';
   openModal('stageModal');
 }
 
@@ -1692,11 +1718,13 @@ function submitStage() {
   if(!batch) return;
   const stage = document.getElementById('stage-select').value;
   const handlerId = document.getElementById('stage-handler').value;
+  const costingMode = document.getElementById('stage-costing').value;
   const notes = document.getElementById('stage-notes').value.trim();
   batch.stage = stage;
   batch.handlerId = handlerId;
+  batch.costingMode = costingMode;
   batch.updated = new Date();
-  batch.history.push({ stage, handler: handlerId, time: new Date(), notes: notes||'Stage updated.' });
+  batch.history.push({ stage, handler: handlerId, time: new Date(), notes: notes||'Stage updated.', costingMode });
   const h = getHandler(handlerId);
   const stageColors = { sampling:'blue', testing:'orange', approved:'green', rejected:'red' };
   addActivity(stageColors[stage]||'blue', `${batch.id} (${batch.item}) moved to ${stage.toUpperCase()} by ${h?h.name:'?'}`, 'Pipeline update');
