@@ -481,6 +481,60 @@
     border-color: var(--accent);
   }
 
+  /* Custom checkbox styling */
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  input[type="checkbox"]:hover {
+    border-color: var(--accent);
+    background: rgba(0, 229, 160, 0.05);
+  }
+
+  input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='%230a0c0f'%3E%3Cpath fill-rule='evenodd' d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' clip-rule='evenodd'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 14px;
+  }
+
+  input[type="checkbox"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 229, 160, 0.2);
+  }
+
+  /* Restore default appearance for datetime-local to show calendar icon */
+  input[type="datetime-local"] {
+    appearance: auto;
+    -webkit-appearance: auto;
+    -moz-appearance: auto;
+    color: var(--text);
+  }
+
+  /* Make calendar icon visible */
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(1) brightness(1.2);
+    cursor: pointer;
+  }
+
+  input[type="datetime-local"]::-moz-calendar-picker-indicator {
+    filter: invert(1) brightness(1.2);
+    cursor: pointer;
+  }
+
   select option { background: var(--surface); }
 
   textarea { resize: vertical; min-height: 80px; }
@@ -692,7 +746,7 @@
 
   .toast {
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border); 
     border-radius: var(--radius);
     padding: 12px 16px;
     font-size: 13px;
@@ -989,6 +1043,12 @@
         <select id="log-handler-sel"></select>
       </div>
     </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date & Time</label>
+        <input type="datetime-local" id="log-datetime">
+      </div>
+    </div>
     <div class="form-group">
       <label>Food Item / Batch Name</label>
       <input type="text" id="log-item" placeholder="e.g. Tomatoes, Batch #TM-001">
@@ -1034,10 +1094,21 @@
         <label>Batch ID</label>
         <input type="text" id="samp-batch" placeholder="Auto-generated if blank">
       </div>
-      <div class="form-group">
-        <label>Handler</label>
-        <select id="samp-handler"></select>
+    </div>
+    <div class="form-group">
+      <label>Handlers (select one or more)</label>
+      <div id="samp-handler-list" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;max-height:160px;overflow-y:auto">
       </div>
+    </div>
+    <div class="form-group">
+      <label>Initial Stage</label>
+      <select id="samp-stage">
+        <option value="pending">Pending Approval</option>
+        <option value="sampling">Sampling</option>
+        <option value="testing">Testing</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
     </div>
     <div class="form-row">
       <div class="form-group">
@@ -1076,12 +1147,10 @@
       <div class="form-group">
         <label>Role</label>
         <select id="h-role">
-          <option>Quality Inspector</option>
-          <option>Warehouse Staff</option>
-          <option>Lab Technician</option>
-          <option>Supervisor</option>
-          <option>Logistics Officer</option>
-          <option>Sanitation Staff</option>
+          <option>commis_cake</option>
+          <option>sous chef</option>
+          <option>test baker</option>
+          <option>consultant baker</option>
         </select>
       </div>
     </div>
@@ -1111,8 +1180,9 @@
       </select>
     </div>
     <div class="form-group">
-      <label>Handler</label>
-      <select id="stage-handler"></select>
+      <label>Handlers (select one or more)</label>
+      <div id="stage-handler-list" style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;max-height:160px;overflow-y:auto">
+      </div>
     </div>
     <div class="form-group">
       <label>Costing</label>
@@ -1198,9 +1268,16 @@ function applyState(parsed) {
   logs = (parsed.logs || []).map(l => ({ ...l, ts: new Date(l.ts) }));
   batches = (parsed.batches || []).map(b => ({
     ...b,
+    handlerIds: Array.isArray(b.handlerIds) ? b.handlerIds : (b.handlerId ? [b.handlerId] : []),
+    handlerId: b.handlerId || (Array.isArray(b.handlerIds) ? b.handlerIds[0] : ''),
     started: new Date(b.started),
     updated: new Date(b.updated),
-    history: (b.history || []).map(ev => ({ ...ev, time: new Date(ev.time) }))
+    history: (b.history || []).map(ev => ({
+      ...ev,
+      handlerIds: Array.isArray(ev.handlerIds) ? ev.handlerIds : (ev.handler ? [ev.handler] : []),
+      handler: ev.handler || (Array.isArray(ev.handlerIds) ? ev.handlerIds[0] : ''),
+      time: new Date(ev.time)
+    }))
   }));
   handlers = parsed.handlers || [];
   activity = (parsed.activity || []).map(a => ({ ...a, time: new Date(a.time) }));
@@ -1240,6 +1317,68 @@ async function loadState() {
 // ======== DATA HELPERS ========
 function genId(prefix) { return prefix + '-' + Date.now().toString(36).toUpperCase(); }
 
+function normalizeHandlerIds(value) {
+  return [...new Set((Array.isArray(value) ? value : [value]).filter(Boolean))];
+}
+
+function getHandlerIdsFromSelect(id) {
+  // For checkbox container
+  if(id === 'samp-handler' || id === 'stage-handler') {
+    const containerId = id === 'samp-handler' ? 'samp-handler-list' : 'stage-handler-list';
+    const container = document.getElementById(containerId);
+    if(container) {
+      return Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value).filter(Boolean);
+    }
+  }
+  // Legacy: for other selects
+  const el = document.getElementById(id);
+  if(!el) return [];
+  return Array.from(el.selectedOptions).map(option => option.value).filter(Boolean);
+}
+
+function setSelectValues(id, values) {
+  // For checkbox container
+  if(id === 'samp-handler' || id === 'stage-handler') {
+    const containerId = id === 'samp-handler' ? 'samp-handler-list' : 'stage-handler-list';
+    const container = document.getElementById(containerId);
+    if(container) {
+      const selected = normalizeHandlerIds(values);
+      Array.from(container.querySelectorAll('input[type="checkbox"]')).forEach(cb => {
+        cb.checked = selected.includes(cb.value);
+      });
+      return;
+    }
+  }
+  // Legacy: for other selects
+  const el = document.getElementById(id);
+  if(!el) return;
+  const selected = normalizeHandlerIds(values);
+  Array.from(el.options).forEach(option => {
+    option.selected = selected.includes(option.value);
+  });
+}
+
+function renderHandlerCheckboxes(containerId, selectedValues = []) {
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  const selected = normalizeHandlerIds(selectedValues);
+  container.innerHTML = handlers.map(h => `
+    <div style="display:flex;align-items:center;gap:8px;padding:6px 0;">
+      <input type="checkbox" id="${containerId}-${h.id}" value="${h.id}" ${selected.includes(h.id) ? 'checked' : ''}>
+      <label for="${containerId}-${h.id}" style="cursor:pointer;user-select:none;margin:0;font-size:13px">${h.name}</label>
+    </div>
+  `).join('');
+}
+
+function formatHandlerLinks(ids) {
+  const handlerIds = normalizeHandlerIds(ids);
+  if(!handlerIds.length) return '-';
+  return handlerIds.map(handlerId => {
+    const handler = getHandler(handlerId);
+    return handler ? `<button class="handler-link" onclick="openHandlerHistory('${handler.id}')">${handler.name}</button>` : '-';
+  }).join('<br>');
+}
+
 function createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes, ts) {
   return {
     orderNumber: orderNumber || genId('ORD'),
@@ -1254,19 +1393,21 @@ function createLog(orderNumber, type, item, qty, unit, handlerId, clientName, no
   };
 }
 
-function createBatch(item, handlerId, batchId, clientName, costingMode) {
+function createBatch(item, handlerIds, batchId, clientName, costingMode) {
+  const normalizedHandlerIds = normalizeHandlerIds(handlerIds);
   return {
     id: batchId || genId('BATCH'),
     item,
     clientName: clientName || '-',
     costingMode: costingMode || 'For Costing',
-    handlerId,
+    handlerIds: normalizedHandlerIds,
+    handlerId: normalizedHandlerIds[0] || '',
     stage: 'pending',
     started: new Date(),
     updated: new Date(),
     history: [
-      { stage:'received', handler: handlerId, time: new Date(), notes: 'Initial receipt. Sample queued.' },
-      { stage:'pending', handler: handlerId, time: new Date(), notes: 'Pending for approval.' }
+      { stage:'received', handlerIds: normalizedHandlerIds, handler: normalizedHandlerIds[0] || '', time: new Date(), notes: 'Initial receipt. Sample queued.' },
+      { stage:'pending', handlerIds: normalizedHandlerIds, handler: normalizedHandlerIds[0] || '', time: new Date(), notes: 'Pending for approval.' }
     ]
   };
 }
@@ -1396,14 +1537,13 @@ function renderPipelineOverview() {
   const tbody = document.getElementById('pipeline-overview-tbody');
   if(!batches.length) { tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">No batches</td></tr>'; return; }
   tbody.innerHTML = batches.map(b => {
-    const h = getHandler(b.handlerId);
     return `<tr>
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
       <td style="color:var(--text-dim)">${b.clientName || '-'}</td>
       <td style="color:var(--text-dim)">${formatCostingMode(b.costingMode)}</td>
       <td>${stageBadge(b.stage)}</td>
-      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
+      <td>${formatHandlerLinks(b.handlerIds || b.handlerId)}</td>
       <td class="id-cell">${fmtRelTime(b.started)}</td>
       <td>${stageBadge(b.stage)}</td>
     </tr>`;
@@ -1444,14 +1584,13 @@ function renderPipeline() {
   let filtered = batches.filter(b => !stageF || b.stage === stageF);
   if(!filtered.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:32px">No batches</td></tr>'; return; }
   tbody.innerHTML = filtered.map(b => {
-    const h = getHandler(b.handlerId);
     return `<tr>
       <td class="id-cell">${b.id}</td>
       <td><strong style="color:var(--text)">${b.item}</strong></td>
       <td style="color:var(--text-dim)">${b.clientName || '-'}</td>
       <td style="color:var(--text-dim)">${formatCostingMode(b.costingMode)}</td>
       <td>${stageBadge(b.stage)}</td>
-      <td>${h ? `<button class="handler-link" onclick="openHandlerHistory('${h.id}')">${h.name}</button>` : '-'}</td>
+      <td>${formatHandlerLinks(b.handlerIds || b.handlerId)}</td>
       <td class="id-cell">${fmtDateTime(b.started)}</td>
       <td class="id-cell">${fmtRelTime(b.updated)}</td>
       <td>
@@ -1467,7 +1606,7 @@ function renderHandlers() {
   if(!handlers.length) { grid.innerHTML = '<div class="empty-state"><div class="empty-icon">&#x1F464;</div><div class="empty-text">No handlers yet</div></div>'; return; }
   grid.innerHTML = handlers.map(h => {
     const hLogs = logs.filter(l => l.handlerId === h.id);
-    const hBatches = batches.filter(b => b.handlerId === h.id);
+    const hBatches = batches.filter(b => normalizeHandlerIds(b.handlerIds || b.handlerId).includes(h.id));
     const initials = h.name.split(' ').map(n=>n[0]).join('').toUpperCase();
     return `<div class="handler-card">
       <div class="handler-avatar" style="background:${h.color}22;color:${h.color}">${initials}</div>
@@ -1518,10 +1657,11 @@ function renderHistory() {
         </div>
         ${stageBadge(batch.stage)}
       </div>
+      <div style="padding:0 20px 12px;color:var(--text-muted);font-size:12px">Handlers: ${formatHandlerLinks(batch.handlerIds || batch.handlerId)}</div>
       <div class="panel-body">
         <div class="timeline">
           ${batch.history.map(ev => {
-            const h = getHandler(ev.handler);
+            const handlerList = formatHandlerLinks(ev.handlerIds || ev.handler);
             return `<div class="timeline-item">
               <div class="timeline-dot ${ev.stage}"></div>
               <div class="timeline-card">
@@ -1530,7 +1670,7 @@ function renderHistory() {
                   <div class="timeline-time">${fmtDateTime(ev.time)}</div>
                 </div>
                 <div class="timeline-detail">${ev.notes||'-'}</div>
-                <div class="timeline-handler">&#x1F464; ${h ? h.name + ' &middot; ' + h.role : 'Unknown handler'}</div>
+                <div class="timeline-handler">&#x1F464; ${handlerList}</div>
               </div>
             </div>`;
           }).join('')}
@@ -1565,7 +1705,7 @@ function openHandlerHistory(handlerId) {
 
   const handlerPipeline = batches.flatMap(b =>
     (b.history || [])
-      .filter(ev => ev.handler === handlerId)
+      .filter(ev => normalizeHandlerIds(ev.handlerIds || ev.handler).includes(handlerId))
       .map(ev => ({
         source: 'Pipeline',
         time: new Date(ev.time),
@@ -1612,7 +1752,12 @@ function openHandlerHistory(handlerId) {
 
 // ======== SELECTS ========
 function updateSelects() {
-  const selIds = ['log-handler-sel','samp-handler','stage-handler','log-filter-handler'];
+  // Render handler checkboxes
+  renderHandlerCheckboxes('samp-handler-list', getHandlerIdsFromSelect('samp-handler'));
+  renderHandlerCheckboxes('stage-handler-list', getHandlerIdsFromSelect('stage-handler'));
+  
+  // Update traditional selects
+  const selIds = ['log-handler-sel','log-filter-handler'];
   selIds.forEach(id => {
     const el = document.getElementById(id);
     if(!el) return;
@@ -1623,6 +1768,7 @@ function updateSelects() {
       el.innerHTML = handlers.map(h=>`<option value="${h.id}" ${h.id===cur?'selected':''}>${h.name}</option>`).join('');
     }
   });
+  
   // Update history select
   const hSel = document.getElementById('history-batch-select');
   if(hSel) {
@@ -1641,8 +1787,10 @@ function submitLog() {
   const unit = document.getElementById('log-unit').value;
   const clientName = document.getElementById('log-client-name').value.trim();
   const notes = document.getElementById('log-notes').value.trim();
+  const datetimeStr = document.getElementById('log-datetime').value;
   if(!orderNumber || !item || !qty || !handlerId) { toast('error','Fill in all required fields'); return; }
-  const log = createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes);
+  const ts = datetimeStr ? new Date(datetimeStr) : new Date();
+  const log = createLog(orderNumber, type, item, qty, unit, handlerId, clientName, notes, ts);
   logs.unshift(log);
   const h = getHandler(handlerId);
   addActivity(type==='in'?'green':'red', `${h?h.name:'?'} logged ${qty} ${unit} of ${item} (${type.toUpperCase()})`, 'Food log');
@@ -1653,6 +1801,7 @@ function submitLog() {
   document.getElementById('log-qty').value='';
   document.getElementById('log-client-name').value='';
   document.getElementById('log-notes').value='';
+  document.getElementById('log-datetime').value='';
   toast('success', `Logged: ${item} ${type.toUpperCase()}`);
   refreshAll();
   saveState();
@@ -1660,24 +1809,29 @@ function submitLog() {
 
 function submitSample() {
   const item = document.getElementById('samp-item').value.trim();
-  const handlerId = document.getElementById('samp-handler').value;
+  const handlerIds = getHandlerIdsFromSelect('samp-handler');
   const clientName = document.getElementById('samp-client').value.trim();
   const costingMode = document.getElementById('samp-costing').value;
+  const stage = document.getElementById('samp-stage').value;
   const desc = document.getElementById('samp-desc').value.trim();
   let batchId = document.getElementById('samp-batch').value.trim() || genId('BATCH');
-  if(!item || !handlerId || !clientName) { toast('error','Fill in all required fields'); return; }
-  const batch = createBatch(item, handlerId, batchId, clientName, costingMode);
+  if(!item || !handlerIds.length || !clientName) { toast('error','Fill in all required fields'); return; }
+  const batch = createBatch(item, handlerIds, batchId, clientName, costingMode);
+  batch.stage = stage;
+  batch.history[0].stage = stage;
   batch.history[0].notes = desc || 'Sample created.';
   batches.unshift(batch);
-  const h = getHandler(handlerId);
-  addActivity('blue', `${h?h.name:'?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline &middot; ${costingMode}`);
+  const hNames = handlerIds.map(id => getHandler(id)?.name).filter(Boolean).join(', ');
+  addActivity('blue', `${hNames || '?'} created sample ${batchId} for ${item} (${clientName})`, `Pipeline &middot; ${costingMode}`);
   pushNotification('New Sample Input', `${batchId} for ${item} (${clientName})`);
   closeModal('sampleModal');
   document.getElementById('samp-item').value='';
   document.getElementById('samp-batch').value='';
   document.getElementById('samp-client').value='';
   document.getElementById('samp-costing').value='For Costing';
+  document.getElementById('samp-stage').value='pending';
   document.getElementById('samp-desc').value='';
+  setSelectValues('samp-handler', []);
   toast('success', `Sample created: ${batchId}`);
   refreshAll();
   saveState();
@@ -1710,6 +1864,7 @@ function openStageModal(batchId) {
   document.getElementById('stage-modal-title').textContent = `Update: ${batchId}`;
   updateSelects();
   document.getElementById('stage-costing').value = batch?.costingMode || 'For Costing';
+  setSelectValues('stage-handler', batch?.handlerIds || batch?.handlerId || []);
   openModal('stageModal');
 }
 
@@ -1717,19 +1872,22 @@ function submitStage() {
   const batch = batches.find(b=>b.id===activeBatchId);
   if(!batch) return;
   const stage = document.getElementById('stage-select').value;
-  const handlerId = document.getElementById('stage-handler').value;
+  const handlerIds = getHandlerIdsFromSelect('stage-handler');
   const costingMode = document.getElementById('stage-costing').value;
   const notes = document.getElementById('stage-notes').value.trim();
+  if(!handlerIds.length) { toast('error','Select at least one handler'); return; }
   batch.stage = stage;
-  batch.handlerId = handlerId;
+  batch.handlerIds = handlerIds;
+  batch.handlerId = handlerIds[0] || '';
   batch.costingMode = costingMode;
   batch.updated = new Date();
-  batch.history.push({ stage, handler: handlerId, time: new Date(), notes: notes||'Stage updated.', costingMode });
-  const h = getHandler(handlerId);
+  batch.history.push({ stage, handlerIds, handler: handlerIds[0] || '', time: new Date(), notes: notes||'Stage updated.', costingMode });
+  const hNames = handlerIds.map(id => getHandler(id)?.name).filter(Boolean).join(', ');
   const stageColors = { sampling:'blue', testing:'orange', approved:'green', rejected:'red' };
-  addActivity(stageColors[stage]||'blue', `${batch.id} (${batch.item}) moved to ${stage.toUpperCase()} by ${h?h.name:'?'}`, 'Pipeline update');
+  addActivity(stageColors[stage]||'blue', `${batch.id} (${batch.item}) moved to ${stage.toUpperCase()} by ${hNames || '?'}`, 'Pipeline update');
   closeModal('stageModal');
   document.getElementById('stage-notes').value='';
+  setSelectValues('stage-handler', []);
   toast('success', `Batch ${batch.id} -> ${stage.toUpperCase()}`);
   refreshAll();
   saveState();
@@ -1782,6 +1940,16 @@ function showPage(name, btn) {
 // ======== MODAL ========
 function openModal(id) {
   updateSelects();
+  // Initialize log form datetime to now
+  if(id === 'logModal') {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('log-datetime').value = `${year}-${month}-${day}T${hours}:${minutes}`;
+  }
   document.getElementById(id).classList.add('open');
 }
 
