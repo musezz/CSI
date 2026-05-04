@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MatrixDB — Materials Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@300;400;500;600&family=Epilogue:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #141210;
+  --bg2:       #1c1916;
+  --surface:   #221f1b;
+  --surface2:  #2a2622;
+  --border:    #332e28;
+  --border2:   #3e3830;
+  --amber:     #e8a045;
+  --amber-dim: #b07830;
+  --amber-bg:  rgba(232,160,69,0.08);
+  --clay:      #c4674a;
+  --clay-bg:   rgba(196,103,74,0.08);
+  --sage:      #7aaa7e;
+  --sage-bg:   rgba(122,170,126,0.08);
+  --sky:       #6fa3c4;
+  --sky-bg:    rgba(111,163,196,0.08);
+  --text:      #f0ebe3;
+  --text2:     #c4bdb4;
+  --muted:     #7a7268;
+  --dim:       #4e4840;
+  --red:       #e05c5c;
+  --red-bg:    rgba(224,92,92,0.08);
+  --radius:    9px;
+  --radius-lg: 15px;
+  --shadow:    0 2px 8px rgba(0,0,0,0.35);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.5);
+}
+ 
+* { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Epilogue', sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+}
+ 
+/* ── subtle grain ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.6;
+}
+ 
+/* ── HEADER ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  height: 60px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+ 
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+ 
+.logo-gem {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--amber) 0%, var(--clay) 100%);
+  display: grid; place-items: center;
+  font-family: 'Fraunces', serif;
+  font-size: 15px;
+  color: #1a1008;
+  font-weight: 700;
+  letter-spacing: -1px;
+  box-shadow: 0 0 16px rgba(232,160,69,0.25);
+}
+ 
+.logo-name {
+  font-family: 'Fraunces', serif;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+ 
+.logo-name em { color: var(--amber); font-style: normal; }
+
+/* basic page layout */
+main { padding: 28px; max-width: 1100px; margin: 18px auto 80px; position: relative; z-index: 2; }
+.hero { background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border: 1px solid var(--border); padding: 20px; border-radius: var(--radius); box-shadow: var(--shadow); }
+.hero h1 { font-size: 18px; margin-bottom:6px }
+.hero p { color: var(--muted); margin:0 }
+.grid { display: grid; grid-template-columns: 1fr 360px; gap: 18px; margin-top:18px }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.table { width:100%; border-collapse: collapse; color:var(--text); }
+.table th, .table td { padding:10px 12px; border-bottom: 1px solid var(--border2); text-align:left; font-family: 'JetBrains Mono', monospace; font-size:13px }
+.table thead th { color: var(--muted); text-transform: uppercase; font-size:12px }
+
+.empty { color: var(--muted); padding: 40px; text-align:center }
+
+.header-nav {
+  display: flex;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 3px;
+}
+ 
+.nav-tab {
+  padding: 6px 18px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Epilogue', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  transition: all 0.15s;
+}
+ 
+.nav-tab:hover { color: var(--text2); }
+.nav-tab.active { background: var(--surface2); color: var(--amber); box-shadow: var(--shadow); }
+ 
+.hdr-actions { display: flex; align-items: center; gap: 10px; }
+ 
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px;
+  border-radius: var(--radius);
+  border: none; cursor: pointer;
+  font-family: 'Epilogue', sans-serif;
+  font-size: 13px; font-weight: 500;
+  transition: all 0.15s;
+}
+ 
+.btn-amber {
+  background: var(--amber);
+  color: #1a1008;
+}
+.btn-amber:hover { background: #f0b060; box-shadow: 0 0 16px rgba(232,160,69,0.3); }
+ 
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface); color: var(--text2); border-color: var(--border2); }
+ 
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid rgba(224,92,92,0.2); }
+.btn-danger:hover { background: rgba(224,92,92,0.15); }
+ 
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+ 
+/* ── LAYOUT ── */
+.app { display: grid; grid-template-columns: 256px 1fr; min-height: calc(100vh - 60px); }
+ 
+/* ── SIDEBAR ── */
+aside {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  padding: 20px 14px;
+  position: sticky;
+  top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+ 
+.sb-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--dim);
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  padding: 10px 10px 4px;
+}
+ 
+.sb-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 10px;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Epilogue', sans-serif;
+  font-size: 13px;
+  text-align: left;
+  width: 100%;
+  transition: all 0.12s;
+}
+ 
+.sb-item:hover { background: var(--surface); color: var(--text2); }
+.sb-item.active { background: var(--amber-bg); color: var(--amber); }
+
+.sb-item-left { display: flex; align-items: center; gap: 9px; }
+.sb-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+ 
+.sb-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 10px;
+  background: var(--surface2);
+  color: var(--muted);
+}
+ 
+.sb-item.active .sb-pill { background: rgba(232,160,69,0.15); color: var(--amber); }
+ 
+.sb-hr { height: 1px; background: var(--border); margin: 8px 0; }
+ 
+.sb-footer {
+  margin-top: auto;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+ 
+.sf-row { display: flex; justify-content: space-between; margin-bottom: 6px; }
+.sf-lbl { font-size: 11px; font-family: 'JetBrains Mono', monospace; color: var(--muted); }
+.sf-val { font-family: 'Fraunces', serif; font-size: 16px; color: var(--amber); }
+ 
+/* ── MAIN ── */
+main { padding: 28px; overflow-y: auto; position: relative; z-index: 1; }
+ 
+.page { display: none; animation: pgIn 0.2s ease; }
+.page.active { display: block; }
+ 
+@keyframes pgIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+ 
+/* ── PAGE HEADER ── */
+.pg-hdr { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; }
+ 
+.pg-title {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  line-height: 1.1;
+}
+ 
+.pg-sub { font-size: 12px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 3px; }
+ 
+/* ── STAT CARDS ── */
+.stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 22px; }
+ 
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+ 
+.stat:hover { border-color: var(--border2); }
+ 
+.stat::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+}
+ 
+.stat.amber::after { background: var(--amber); }
+.stat.clay::after { background: var(--clay); }
+.stat.sage::after { background: var(--sage); }
+.stat.sky::after { background: var(--sky); }
+ 
+.stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+ 
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 32px;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+ 
+.stat.amber .stat-value { color: var(--amber); }
+.stat.clay .stat-value { color: var(--clay); }
+.stat.sage .stat-value { color: var(--sage); }
+.stat.sky .stat-value { color: var(--sky); }
+ 
+.stat-sub { font-size: 11px; color: var(--muted); }
+ 
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+
+/* ── TABLE / FILTER / FORM UTILITIES ── */
+.tbl-wrap { overflow-x: auto; }
+
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.filter-bar input,
+.filter-bar select,
+.fg input,
+.fg select,
+.fg textarea {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'Epilogue', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+  appearance: none;
+}
+
+.filter-bar input { min-width: 220px; }
+.filter-bar input:focus,
+.filter-bar select:focus,
+.fg input:focus,
+.fg select:focus,
+.fg textarea:focus {
+  border-color: var(--amber);
+}
+.filter-bar input::placeholder,
+.fg input::placeholder,
+.fg textarea::placeholder { color: var(--dim); }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+thead th {
+  padding: 10px 14px;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+  background: var(--bg2);
+}
+
+tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(51,46,40,0.6);
+  color: var(--text2);
+  vertical-align: middle;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface2); }
+
+.cell-main { font-weight: 600; color: var(--text); }
+.cell-mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.cell-dim { color: var(--muted); font-size: 12px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 500;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.badge-pkg  { background: var(--sky-bg);  color: var(--sky);  border-color: rgba(111,163,196,0.25); }
+.badge-raw  { background: var(--clay-bg); color: var(--clay); border-color: rgba(196,103,74,0.25); }
+.badge-sup  { background: var(--sage-bg); color: var(--sage); border-color: rgba(122,170,126,0.25); }
+.badge-amber{ background: var(--amber-bg); color: var(--amber); border-color: rgba(232,160,69,0.25); }
+
+.form-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.form-section {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.form-section:last-child { border-bottom: none; }
+
+.form-section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.form-grid { display: grid; gap: 14px; }
+.form-grid-2 { grid-template-columns: 1fr 1fr; }
+.form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.fg {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.fg label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.fg .computed {
+  background: rgba(232,160,69,0.06);
+  border-color: rgba(232,160,69,0.2);
+  color: var(--amber);
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  cursor: default;
+}
+
+.material-type-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.type-card {
+  padding: 16px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  text-align: center;
+  transition: all 0.15s;
+  background: var(--bg2);
+}
+
+.type-card:hover { border-color: var(--border2); background: var(--surface); }
+.type-card.selected { border-color: var(--amber); background: var(--amber-bg); }
+.type-card.pkg.selected { border-color: var(--sky); background: var(--sky-bg); }
+.type-card.raw.selected { border-color: var(--clay); background: var(--clay-bg); }
+.type-card.sup.selected { border-color: var(--sage); background: var(--sage-bg); }
+
+.tc-icon { font-size: 26px; margin-bottom: 6px; }
+.tc-name { font-size: 12px; font-weight: 600; color: var(--text2); }
+.tc-sub { font-size: 11px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+.type-card.pkg.selected .tc-name { color: var(--sky); }
+.type-card.raw.selected .tc-name { color: var(--clay); }
+.type-card.sup.selected .tc-name { color: var(--sage); }
+
+.empty-state { text-align: center; padding: 52px 24px; color: var(--muted); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.5; }
+.empty-text { font-size: 13px; }
+
+.row-actions { display: flex; gap: 6px; }
+
+/* ── FORM ACTIONS ── */
+.form-actions {
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border);
+  background: var(--bg2);
+}
+ 
+/* ── MODAL ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(10,8,6,0.75);
+  backdrop-filter: blur(4px);
+  z-index: 200; place-items: center;
+}
+.overlay.open { display: grid; }
+ 
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-lg);
+  padding: 26px 28px;
+  width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: mdIn 0.2s ease;
+}
+ 
+@keyframes mdIn { from { opacity:0; transform:scale(0.96) translateY(-12px); } to { opacity:1; transform:scale(1) translateY(0); } }
+ 
+.modal-title { font-family: 'Fraunces', serif; font-size: 22px; margin-bottom: 18px; color: var(--text); }
+.modal-body { font-size: 14px; color: var(--text2); line-height: 1.7; margin-bottom: 20px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+ 
+/* ── DETAIL MODAL (view entry) ── */
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.dg-row { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 13px; }
+.dg-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.dg-val { font-size: 14px; color: var(--text); font-weight: 500; }
+.dg-val.mono { font-family: 'JetBrains Mono', monospace; color: var(--amber); }
+.dg-full { grid-column: 1 / -1; }
+ 
+/* ── TOAST ── */
+.toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 400; display: flex; flex-direction: column; gap: 6px; }
+ 
+.toast {
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  color: var(--text);
+  padding: 11px 16px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  display: flex; align-items: center; gap: 8px;
+  animation: tIn 0.25s ease;
+  min-width: 240px;
+  box-shadow: var(--shadow-lg);
+}
+ 
+.toast.ok { border-color: rgba(122,170,126,0.4); }
+.toast.ok .ti { color: var(--sage); }
+.toast.err { border-color: rgba(224,92,92,0.4); }
+.toast.err .ti { color: var(--red); }
+.toast.info { border-color: rgba(232,160,69,0.4); }
+.toast.info .ti { color: var(--amber); }
+ 
+@keyframes tIn { from { opacity:0; transform:translateX(14px); } to { opacity:1; transform:translateX(0); } }
+ 
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+</style>
+</head>
+<body>
+ 
+<header>
+  <div class="logo">
+    <div class="logo-gem">Mx</div>
+    <div class="logo-name">Matrix<em>DB</em></div>
+  </div>
+  <div class="header-nav">
+    <button class="nav-tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+    <button class="nav-tab" onclick="showPage('add',this)">Add Material</button>
+    <button class="nav-tab" onclick="showPage('registry',this)">Registry</button>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn btn-ghost btn-sm" onclick="exportCSV()">↓ Export CSV</button>
+    <button class="btn btn-amber btn-sm" onclick="showPage('add', document.querySelectorAll('.nav-tab')[1])">+ Add Material</button>
+  </div>
+</header>
+ 
+<div class="app">
+ 
+<!-- ── SIDEBAR ── -->
+<aside>
+  <div class="sb-label">Material Type</div>
+  <button class="sb-item active" onclick="filterType('',this)">
+    <div class="sb-item-left"><div class="sb-dot" style="background:var(--amber)"></div> All Materials</div>
+    <span class="sb-pill" id="sb-all">0</span>
+  </button>
+  <button class="sb-item" onclick="filterType('packaging',this)">
+    <div class="sb-item-left"><div class="sb-dot" style="background:var(--sky)"></div> Packaging</div>
+    <span class="sb-pill" id="sb-pkg">0</span>
+  </button>
+  <button class="sb-item" onclick="filterType('raw',this)">
+    <div class="sb-item-left"><div class="sb-dot" style="background:var(--clay)"></div> Raw Materials</div>
+    <span class="sb-pill" id="sb-raw">0</span>
+  </button>
+  <button class="sb-item" onclick="filterType('supply',this)">
+    <div class="sb-item-left"><div class="sb-dot" style="background:var(--sage)"></div> Supply Materials</div>
+    <span class="sb-pill" id="sb-sup">0</span>
+  </button>
+ 
+  <div class="sb-hr"></div>
+  <div class="sb-label">Categories</div>
+  <div id="sb-categories"></div>
+ 
+  <div class="sb-hr"></div>
+ 
+  <div class="sb-footer">
+    <div class="sf-row">
+      <span class="sf-lbl">Total SKUs</span>
+      <span class="sf-val" id="sf-total">0</span>
+    </div>
+    <div class="sf-row" style="margin-bottom:0">
+      <span class="sf-lbl">Avg Net Price</span>
+      <span class="sf-val" id="sf-avg">₱0</span>
+    </div>
+  </div>
+</aside>
+ 
+<!-- ── MAIN ── -->
+<main>
+ 
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="pg-hdr">
+      <div>
+        <div class="pg-title">Materials Overview</div>
+        <div class="pg-sub" id="dash-ts">—</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="refreshAll()">↻ Refresh</button>
+    </div>
+ 
+    <div class="stats-row">
+      <div class="stat amber">
+        <div class="stat-label">Total Materials</div>
+        <div class="stat-value" id="st-total">0</div>
+        <div class="stat-sub">registered SKUs</div>
+      </div>
+      <div class="stat clay">
+        <div class="stat-label">Raw Materials</div>
+        <div class="stat-value" id="st-raw">0</div>
+        <div class="stat-sub">items</div>
+      </div>
+      <div class="stat sky">
+        <div class="stat-label">Packaging</div>
+        <div class="stat-value" id="st-pkg">0</div>
+        <div class="stat-sub">items</div>
+      </div>
+      <div class="stat sage">
+        <div class="stat-label">Supply Materials</div>
+        <div class="stat-value" id="st-sup">0</div>
+        <div class="stat-sub">items</div>
+      </div>
+    </div>
+ 
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">By Category</div></div>
+        <div style="padding:14px 0" id="cat-breakdown"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">By Supplier</div></div>
+        <div style="padding:14px 0" id="supplier-breakdown"></div>
+      </div>
+    </div>
+ 
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">Recent Additions</div>
+        <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted)" id="recent-count">0 items</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>SAP Code</th><th>Item Name</th><th>Type</th><th>Category</th><th>Brand</th><th>Net Price</th><th>Cost/g</th><th>Supplier</th></tr></thead>
+          <tbody id="recent-tbody"></tbody>
+        </table>
+      </div>
+      </div>
+    </div>
+
+    <!-- ADD MATERIAL -->
+    <div class="page" id="page-add">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">Add Material</div>
+          <div class="pg-sub">Fill in the form below to register a new material</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="resetForm()">↺ Reset</button>
+      </div>
+ 
+      <div class="form-sheet">
+ 
+        <!-- TYPE SELECTOR -->
+        <div class="form-section">
+          <div class="form-section-title">Material Type</div>
+          <div class="material-type-selector">
+            <div class="type-card pkg" id="tc-packaging" onclick="selectType('packaging')">
+              <div class="tc-icon">📦</div>
+              <div class="tc-name">Packaging</div>
+              <div class="tc-sub">Boxes, bags, labels</div>
+            </div>
+            <div class="type-card raw" id="tc-raw" onclick="selectType('raw')">
+              <div class="tc-icon">🌾</div>
+              <div class="tc-name">Raw Materials</div>
+              <div class="tc-sub">Ingredients, base items</div>
+            </div>
+            <div class="type-card sup" id="tc-supply" onclick="selectType('supply')">
+              <div class="tc-icon">🛢️</div>
+              <div class="tc-name">Supply Materials</div>
+              <div class="tc-sub">Consumables, utilities</div>
+            </div>
+          </div>
+          <input type="hidden" id="f-type" value="">
+        </div>
+ 
+        <!-- CLASSIFICATION -->
+        <div class="form-section">
+          <div class="form-section-title">Classification</div>
+          <div class="form-grid form-grid-2">
+            <div class="fg">
+              <label>Category</label>
+              <select id="f-category" onchange="updateSubcategory()">
+                <option value="">— Select Category —</option>
+              </select>
+            </div>
+            <div class="fg">
+              <label>Subcategory</label>
+              <select id="f-subcategory">
+                <option value="">— Select Subcategory —</option>
+              </select>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- ITEM DETAILS -->
+        <div class="form-section">
+          <div class="form-section-title">Item Details</div>
+          <div class="form-grid form-grid-2" style="margin-bottom:14px">
+            <div class="fg">
+              <label>Item Name *</label>
+              <input id="f-name" placeholder="Enter item name">
+            </div>
+            <div class="fg">
+              <label>Brand</label>
+              <input id="f-brand" placeholder="Enter brand">
+            </div>
+          </div>
+          <div class="form-grid form-grid-3">
+            <div class="fg">
+              <label>SAP Code</label>
+              <input id="f-sap" placeholder="Enter SAP code">
+            </div>
+            <div class="fg">
+              <label>Pax Size</label>
+              <input id="f-pax" placeholder="Enter pax size">
+            </div>
+            <div class="fg">
+              <label>Unit</label>
+              <select id="f-unit">
+                <option value="">— Unit —</option>
+                <option>kg</option><option>g</option><option>lbs</option>
+                <option>L</option><option>ml</option><option>pcs</option>
+                <option>box</option><option>ctn</option><option>sack</option><option>drum</option>
+              </select>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- PRICING -->
+        <div class="form-section">
+          <div class="form-section-title">Pricing</div>
+          <div class="form-grid form-grid-3">
+            <div class="fg">
+              <label>Net Price</label>
+              <input id="f-price" type="number" step="0.01" placeholder="0.00" oninput="calcCostPerGram()">
+            </div>
+            <div class="fg">
+              <label>Weight (grams) — for cost per gram</label>
+              <input id="f-weight" type="number" step="0.01" placeholder="0.00" oninput="calcCostPerGram()">
+            </div>
+            <div class="fg">
+              <label>Cost per Gram</label>
+              <input id="f-cpg" class="computed" readonly placeholder="Auto-computed">
+            </div>
+          </div>
+        </div>
+ 
+        <!-- SUPPLIER -->
+        <div class="form-section">
+          <div class="form-section-title">Supplier Info</div>
+          <div class="form-grid form-grid-2">
+            <div class="fg">
+              <label>Supplier Name *</label>
+              <input id="f-supplier" list="supplier-list" placeholder="Enter supplier name">
+              <datalist id="supplier-list"></datalist>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- ACTIONS -->
+        <div class="form-actions">
+          <div style="font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace">* required fields</div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="resetForm()">Reset</button>
+            <button class="btn btn-amber" id="save-material-btn" onclick="submitMaterial()">Save Material</button>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- REGISTRY -->
+    <div class="page" id="page-registry">
+      <div class="pg-hdr">
+        <div>
+          <div class="pg-title">Materials Registry</div>
+          <div class="pg-sub" id="reg-count">0 materials</div>
+        </div>
+        <button class="btn btn-amber btn-sm" onclick="showPage('add',document.querySelectorAll('.nav-tab')[1])">+ Add Material</button>
+      </div>
+ 
+      <div class="filter-bar">
+        <input type="text" id="reg-search" placeholder="🔍  Search by name, brand, SAP, supplier…" oninput="renderRegistry()">
+        <select id="reg-type" onchange="renderRegistry()">
+          <option value="">All Types</option>
+          <option value="packaging">Packaging</option>
+          <option value="raw">Raw Materials</option>
+          <option value="supply">Supply Materials</option>
+        </select>
+        <select id="reg-cat" onchange="renderRegistry()">
+          <option value="">All Categories</option>
+        </select>
+      </div>
+ 
+      <div class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SAP Code</th>
+                <th>Item Name</th>
+                <th>Type</th>
+                <th>Category</th>
+                <th>Subcategory</th>
+                <th>Pax Size</th>
+                <th>Net Price</th>
+                <th>Cost/g</th>
+                <th>Supplier</th>
+                <th>Brand</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reg-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+ 
+  </main>
+  </div>
+ 
+  <!-- VIEW MODAL -->
+  <div class="overlay" id="viewModal">
+    <div class="modal" style="width:580px">
+      <div class="modal-title" id="vm-title">Material Detail</div>
+      <div class="detail-grid" id="vm-body"></div>
+      <div class="modal-actions" style="margin-top:18px">
+        <button class="btn btn-ghost" onclick="closeModal('viewModal')">Close</button>
+        <button class="btn btn-amber btn-sm" id="vm-edit-btn">Edit</button>
+        <button class="btn btn-danger btn-sm" id="vm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- CONFIRM DELETE -->
+  <div class="overlay" id="confirmModal">
+    <div class="modal" style="width:400px">
+      <div class="modal-title">Delete Material?</div>
+      <div class="modal-body" id="confirm-body">Are you sure you want to delete this material? This cannot be undone.</div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('confirmModal')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="toast-container" id="toast-container"></div>
+ 
+  <script>
+  // ══════════ STATE ══════════
+  let materials = [];
+  let activeFilter = '';
+  let selectedType = '';
+  let editTargetId = null;
+  let deleteTargetId = null;
+  const INVENTORY_API_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/inventory' : '/api/inventory';
+ 
+  // ══════════ TAXONOMY ══════════
+  const TAXONOMY = {
+    packaging: {
+      label: 'Packaging',
+      subs: {
+        'Eco-Friendly / Biodegradable Packaging': [
+          'Bagasse trays',
+          'Pasta Tray (Bagasse) with Clear cover'
+        ],
+        'Metal Packaging': [
+          'Aluminum foil',
+          'Aluminum trays',
+          'Baking Sheets/Tray'
+        ],
+        'Paper-Based Packaging': [
+          'Cake Board',
+          'Cupcake liners',
+          'Food-grade wrapping paper',
+          'Label / Sticker / Paper belts',
+          'Laminated Paper'
+        ],
+        'Plastic Packaging': [
+          'Acetate',
+          'Cling film',
+          'COEX',
+          'PET bottles/trays',
+          'Polyethylene (LLDPE)',
+          'Polyethylene bags',
+          'Polystyrene trays',
+          'Vacuum pouches'
+        ],
+        'Secondary and Tertiary Packaging': [
+          'Carton boxes',
+          'Shrink band',
+          'Outer cartons'
+        ]
+      }
+    },
+    raw: {
+      label: 'Raw Materials',
+      subs: {
+        'ADDITIVES/ PRESERVATIVES': [
+          'Acidulants',
+          'Colorants',
+          'Dough Improver',
+          'Emulsifiers and stabilizers',
+          'Flavor/Flavor enhancers',
+          'Glazes',
+          'Mold Inhibitor'
+        ],
+        'BAKERY PRODUCTS': [
+          'Crushed or Ground Baked Goods',
+          'Dough Improver',
+          'Bread crumbs',
+          'Premixes'
+        ],
+        'BEVERAGE': [
+          'Alcoholic',
+          'Coffee and tea',
+          'Fruit Juice/Extract',
+          'Water/Ice'
+        ],
+        'CEREAL AND CEREAL PRODUCTS': [
+          'Corn products',
+          'Casasava products',
+          'Grain Mix',
+          'Oats',
+          'Corn Flakes',
+          'Pasta',
+          'Rye Flour',
+          'Wheat flour'
+        ],
+        'COCONUT PRODUCTS': [
+          'Coconut milk',
+          'toasted dessicated coconut'
+        ],
+        'CONDIMENTS and SAUCE': [
+          'Fermented sauces',
+          'Ketchup',
+          'Mayonnaise',
+          'Mustard',
+          'Pasta Sauce',
+          'Sauces',
+          'Soy sauce',
+          'Vinegar'
+        ],
+        'CONFECTIONERIES': [
+          'Chocolates',
+          'Marshmallows'
+        ],
+        'EGGS': [
+          'Fresh eggs',
+          'Pasteurized liquid eggs'
+        ],
+        'FATS AND OILS': [
+          'Butter/Margarine',
+          'Oils',
+          'Shortening'
+        ],
+        'FISH AND OTHER SEAFOOD PRODUCTS': [
+          'Canned fish',
+          'Frozen fillets',
+          'Frozen Fish',
+          'Frozen Shrimp'
+        ],
+        'FRUITS AND VEGETABLES': [
+          'Canned Fruits/Vegetables',
+          'Dried Fruits/ Vegetables',
+          'Fresh fruits',
+          'Fresh vegetables',
+          'Frozen fruits/ vegetables',
+          'Pickled fruit /vegetables'
+        ],
+        'HERBS AND SPICES': [
+          'Dried Herbs',
+          'Ground spices',
+          'Whole spices',
+          'Chopped'
+        ],
+        'JAMS/ FILLINGS': [
+          'Cream / Paste Filling',
+          'Fruit Filling'
+        ],
+        'LEAVENING AGENTS': [
+          'Baking powder',
+          'Baking soda',
+          'Yeast'
+        ],
+        'MEAT AND MEAT PRODUCTS': [
+          'Canned meat',
+          'Ground meat',
+          'Processed meat',
+          'Fresh Frozen Meat'
+        ],
+        'MILK AND DAIRY PRODUCTS': [
+          'Cheese',
+          'Condensed milk',
+          'Cream',
+          'Fresh milk',
+          'Liquid Milk',
+          'Milk Powder',
+          'Yogurt/Fermented Milk'
+        ],
+        'MUSHROOM': [
+          'Canned mushroom',
+          'Dried mushroom',
+          'Fresh mushroom'
+        ],
+        'NUTS AND SEEDS': [
+          'Peanuts',
+          'Tree nuts'
+        ],
+        'POULTRY MEAT': [
+          'Frozen Poultry',
+          'Processed poultry'
+        ],
+        'SEASONING': [
+          'salt',
+          'seasoning blends'
+        ],
+        'SWEETENER': [
+          'sugar',
+          'syrup',
+          'toasted dessicated coconut'
+        ]
+      }
+    },
+    supply: {
+      label: 'Supply Materials',
+      subs: {
+        'Cleaning Supplies': [
+          'Absorbents',
+          'Cleaning Agent',
+          'Trash bag'
+        ],
+        'Kitchen Supplies': [
+          'Kitchen Utensil/Tools'
+        ],
+        'Packing Supplies': [
+          'Sealing/ Adhesive Tapes',
+          'Tagging/ Labeling Supplies'
+        ],
+        'Uniform / PPE': [
+          'Hand PPE',
+          'Head PPE'
+        ]
+      }
+    }
+  };
+
+  function genId() { return 'M-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2,4).toUpperCase(); }
+
+  function normalizeMaterial(raw) {
+    if(!raw || typeof raw !== 'object') return null;
+    const price = Number(raw.price) || 0;
+    const weight = raw.weight === null || raw.weight === '' || raw.weight === undefined ? null : Number(raw.weight);
+    const ts = raw.ts ? new Date(raw.ts) : new Date();
+    return {
+      id: raw.id || genId(),
+      type: raw.type || 'raw',
+      category: raw.category || '',
+      subcat: raw.subcat || '',
+      name: raw.name || '',
+      brand: raw.brand || '',
+      sap: raw.sap || '',
+      pax: raw.pax || '',
+      unit: raw.unit || '',
+      price,
+      weight,
+      cpg: raw.cpg !== undefined && raw.cpg !== null ? Number(raw.cpg) : (price && weight ? price / weight : null),
+      supplier: raw.supplier || '',
+      supcode: raw.supcode || '',
+      ts: isNaN(ts.getTime()) ? new Date() : ts
+    };
+  }
+ 
+  // ══════════ TYPE SELECTOR ══════════
+  function selectType(type) {
+    selectedType = type;
+    document.getElementById('f-type').value = type;
+    ['packaging','raw','supply'].forEach(t => {
+      const el = document.getElementById('tc-'+t);
+      if(el) el.classList.toggle('selected', t === type);
+    });
+    updateCategoryOptions();
+  }
+ 
+  function updateCategoryOptions() {
+    const catSel = document.getElementById('f-category');
+    catSel.innerHTML = '<option value="">— Select Category —</option>';
+    if(selectedType && TAXONOMY[selectedType]) {
+      Object.keys(TAXONOMY[selectedType].subs).forEach(cat => {
+        catSel.innerHTML += `<option value="${cat}">${cat}</option>`;
+      });
+    }
+    updateSubcategory();
+  }
+ 
+  function updateSubcategory() {
+    const subSel = document.getElementById('f-subcategory');
+    subSel.innerHTML = '<option value="">— Select Subcategory —</option>';
+    if(selectedType && TAXONOMY[selectedType]) {
+      const subs = selectedType === 'supply'
+        ? [...new Set(Object.values(TAXONOMY[selectedType].subs).flat())]
+        : [...new Set(Object.values(TAXONOMY[selectedType].subs).flat())];
+      subs.forEach(s => {
+        subSel.innerHTML += `<option value="${s}">${s}</option>`;
+      });
+    }
+  }
+ 
+  function calcCostPerGram() {
+    const price = parseFloat(document.getElementById('f-price').value) || 0;
+    const weight = parseFloat(document.getElementById('f-weight').value) || 0;
+    const cpgEl = document.getElementById('f-cpg');
+    cpgEl.value = (price > 0 && weight > 0) ? '₱' + (price/weight).toFixed(6) + ' /g' : '';
+  }
+ 
+  // ══════════ SUBMIT ══════════
+  async function submitMaterial() {
+    const type = document.getElementById('f-type').value;
+    const name = document.getElementById('f-name').value.trim();
+    const price = parseFloat(document.getElementById('f-price').value) || 0;
+    const supplier = document.getElementById('f-supplier').value.trim();
+ 
+    if(!type) { toast('err','Select a material type first'); return; }
+    if(!name) { toast('err','Item Name is required'); return; }
+    if(!supplier) { toast('err','Supplier Name is required'); return; }
+ 
+    const weight = parseFloat(document.getElementById('f-weight').value) || null;
+    const cpg = (price && weight) ? (price/weight) : null;
+ 
+    const mat = {
+      id: editTargetId || genId(),
+      type,
+      category: document.getElementById('f-category').value,
+      subcat: document.getElementById('f-subcategory').value,
+      name,
+      brand: document.getElementById('f-brand').value.trim(),
+      sap: document.getElementById('f-sap').value.trim() || autoSAP(type),
+      pax: document.getElementById('f-pax').value.trim(),
+      unit: document.getElementById('f-unit').value,
+      price, weight, cpg,
+      supplier,
+      supcode: '',
+      ts: new Date()
+    };
+
+    if(editTargetId) {
+      const index = materials.findIndex(item => item.id === editTargetId);
+      if(index !== -1) materials[index] = mat;
+      toast('ok', `Updated: ${name}`);
+    } else {
+      materials.unshift(mat);
+      toast('ok', `Saved: ${name}`);
+    }
+    const saved = await saveInventory();
+    if(!saved) {
+      toast('err', 'Save failed: database is not reachable');
+    }
+    resetForm();
+    refreshAll();
+    showPage('registry', document.querySelectorAll('.nav-tab')[2]);
+  }
+ 
+  function autoSAP(type) {
+    const prefix = { packaging:'PKG', raw:'MAT', supply:'SUP' }[type] || 'MAT';
+    return prefix + '-' + String(materials.length + 1).padStart(5,'0');
+  }
+ 
+  function resetForm() {
+    ['f-type','f-category','f-subcategory','f-name','f-brand','f-sap','f-pax','f-unit',
+     'f-price','f-weight','f-cpg','f-supplier'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) { if(el.tagName==='INPUT'||el.tagName==='TEXTAREA') el.value=''; else if(el.tagName==='SELECT') el.selectedIndex=0; }
+    });
+    selectedType = '';
+    editTargetId = null;
+    const saveBtn = document.getElementById('save-material-btn');
+    if(saveBtn) saveBtn.textContent = 'Save Material';
+    ['packaging','raw','supply'].forEach(t => { const el=document.getElementById('tc-'+t); if(el) el.classList.remove('selected'); });
+    updateCategoryOptions();
+  }
+ 
+  // ══════════ RENDER ══════════
+  function refreshAll() {
+    updateSidebar();
+    renderDashboard();
+    renderRegistry();
+    updateCatFilter();
+    updateSupplierDatalist();
+  }
+
+  async function loadInventory() {
+    try {
+      const response = await fetch(INVENTORY_API_URL);
+      if(response.ok) {
+        const payload = await response.json();
+        materials = Array.isArray(payload) ? payload.map(normalizeMaterial).filter(Boolean) : [];
+        return;
+      }
+    } catch(_error) {
+      materials = [];
+      return;
+    }
+    materials = [];
+  }
+
+  async function saveInventory() {
+    try {
+      const response = await fetch(INVENTORY_API_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(materials)
+      });
+      return response.ok;
+    } catch(_error) {
+      return false;
+    }
+    return false;
+  }
+ 
+  function updateSidebar() {
+    const pkg = materials.filter(m=>m.type==='packaging').length;
+    const raw = materials.filter(m=>m.type==='raw').length;
+    const sup = materials.filter(m=>m.type==='supply').length;
+    document.getElementById('sb-all').textContent = materials.length;
+    document.getElementById('sb-pkg').textContent = pkg;
+    document.getElementById('sb-raw').textContent = raw;
+    document.getElementById('sb-sup').textContent = sup;
+    document.getElementById('sf-total').textContent = materials.length;
+    const avg = materials.length ? materials.reduce((s,m)=>s+m.price,0)/materials.length : 0;
+    document.getElementById('sf-avg').textContent = '₱'+avg.toFixed(0);
+ 
+    const cats = {};
+    materials.forEach(m => { if(m.category) cats[m.category] = (cats[m.category]||0)+1; });
+    const el = document.getElementById('sb-categories');
+    el.innerHTML = Object.entries(cats).slice(0,6).map(([cat,cnt]) =>
+      `<button class="sb-item" onclick="setCatFilter('${cat}')">
+        <div class="sb-item-left"><div class="sb-dot" style="background:var(--dim)"></div><span style="font-size:12px">${cat}</span></div>
+        <span class="sb-pill">${cnt}</span>
+      </button>`
+    ).join('');
+  }
+ 
+  function renderDashboard() {
+    document.getElementById('st-total').textContent = materials.length;
+    document.getElementById('st-raw').textContent = materials.filter(m=>m.type==='raw').length;
+    document.getElementById('st-pkg').textContent = materials.filter(m=>m.type==='packaging').length;
+    document.getElementById('st-sup').textContent = materials.filter(m=>m.type==='supply').length;
+    document.getElementById('dash-ts').textContent = new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ 
+    const cats = {};
+    materials.forEach(m=>{ if(m.category) cats[m.category]=(cats[m.category]||0)+1; });
+    const maxC = Math.max(1,...Object.values(cats));
+    document.getElementById('cat-breakdown').innerHTML = Object.entries(cats).length ?
+      Object.entries(cats).slice(0,6).map(([c,n])=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 18px">
+          <div style="font-size:12px;color:var(--text2);width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c}</div>
+          <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="width:${(n/maxC)*100}%;height:100%;background:var(--amber);border-radius:3px;transition:width 0.5s"></div>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--amber);width:24px;text-align:right">${n}</div>
+        </div>`).join('')
+      : '<div class="empty-state" style="padding:20px"><div class="empty-text">No data yet</div></div>';
+ 
+    const sups = {};
+    materials.forEach(m=>{ if(m.supplier) sups[m.supplier]=(sups[m.supplier]||0)+1; });
+    const maxS = Math.max(1,...Object.values(sups));
+    document.getElementById('supplier-breakdown').innerHTML = Object.entries(sups).length ?
+      Object.entries(sups).slice(0,6).map(([s,n])=>`
+        <div style="display:flex;align-items:center;gap:10px;padding:6px 18px">
+          <div style="font-size:12px;color:var(--text2);width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s}">${s}</div>
+          <div style="flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden">
+            <div style="width:${(n/maxS)*100}%;height:100%;background:var(--clay);border-radius:3px;transition:width 0.5s"></div>
+          </div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--clay);width:24px;text-align:right">${n}</div>
+        </div>`).join('')
+      : '<div class="empty-state" style="padding:20px"><div class="empty-text">No data yet</div></div>';
+    // Recent table
+    const recent = materials.slice(0,8);
+    document.getElementById('recent-count').textContent = materials.length + ' items';
+    document.getElementById('recent-tbody').innerHTML = recent.length ?
+      recent.map(m=>`<tr>
+        <td class="cell-mono">${m.sap||'—'}</td>
+        <td class="cell-main">${m.name}</td>
+        <td>${typeBadge(m.type)}</td>
+        <td class="cell-dim">${m.category||'—'}</td>
+        <td class="cell-dim">${m.brand||'—'}</td>
+        <td class="cell-mono" style="color:var(--amber)">₱${m.price.toFixed(2)}</td>
+        <td class="cell-mono">${m.cpg ? '₱'+m.cpg.toFixed(6) : '—'}</td>
+        <td class="cell-dim">${m.supplier||'—'}</td>
+      </tr>`).join('')
+      : '<tr><td colspan="8" class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">No materials yet</div></td></tr>';
+  }
+
+function renderRegistry() {
+  const search = document.getElementById('reg-search')?.value.toLowerCase()||'';
+  const typeF = document.getElementById('reg-type')?.value||'';
+  const catF = document.getElementById('reg-cat')?.value||'';
+
+  let filtered = materials.filter(m => {
+    const txt = (m.name+m.sap+m.brand+m.supplier+m.category+m.subcat).toLowerCase();
+    return (!search||txt.includes(search)) && (!typeF||m.type===typeF) && (!catF||m.category===catF);
+  });
+
+  document.getElementById('reg-count').textContent = filtered.length + ' materials';
+
+  const tbody = document.getElementById('reg-tbody');
+  tbody.innerHTML = filtered.length ?
+    filtered.map(m=>`<tr>
+      <td class="cell-mono">${m.sap||'—'}</td>
+      <td class="cell-main">${m.name}</td>
+      <td>${typeBadge(m.type)}</td>
+      <td class="cell-dim">${m.category||'—'}</td>
+      <td class="cell-dim">${m.subcat||'—'}</td>
+      <td class="cell-mono">${m.pax||'—'}</td>
+      <td class="cell-mono" style="color:var(--amber)">₱${m.price.toFixed(2)}</td>
+      <td class="cell-mono">${m.cpg ? '₱'+m.cpg.toFixed(6) : '—'}</td>
+      <td class="cell-dim" style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${m.supplier||'—'}</td>
+      <td class="cell-dim">${m.brand||'—'}</td>
+      <td>
+        <div class="row-actions">
+          <button class="btn btn-ghost btn-sm" onclick="viewMaterial('${m.id}')">View</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('${m.id}')">✕</button>
+        </div>
+      </td>
+    </tr>`).join('')
+    : '<tr><td colspan="11"><div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">No materials match your filters</div></div></td></tr>';
+}
+
+function updateCatFilter() {
+  const cats = [...new Set(materials.map(m=>m.category).filter(Boolean))];
+  const sel = document.getElementById('reg-cat');
+  const cur = sel?.value || '';
+  if(sel) sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c=>`<option value="${c}" ${c===cur?'selected':''}>${c}</option>`).join('');
+}
+
+function updateSupplierDatalist() {
+  const sups = [...new Set(materials.map(m=>m.supplier).filter(Boolean))];
+  document.getElementById('supplier-list').innerHTML = sups.map(s=>`<option value="${s}">`).join('');
+}
+
+// ══════════ VIEW / DELETE ══════════
+function viewMaterial(id) {
+  const m = materials.find(x=>x.id===id);
+  if(!m) return;
+  document.getElementById('vm-title').textContent = m.name;
+  document.getElementById('vm-body').innerHTML = `
+    <div class="dg-row"><div class="dg-label">Type</div><div class="dg-val">${typeBadgeHTML(m.type)}</div></div>
+    <div class="dg-row"><div class="dg-label">SAP Code</div><div class="dg-val mono">${m.sap||'—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Category</div><div class="dg-val">${m.category||'—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Subcategory</div><div class="dg-val">${m.subcat||'—'}</div></div>
+    <div class="dg-row dg-full"><div class="dg-label">Item Name</div><div class="dg-val">${m.name}</div></div>
+    <div class="dg-row"><div class="dg-label">Brand</div><div class="dg-val">${m.brand||'—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Pax / Pack Size</div><div class="dg-val">${m.pax||'—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Net Price</div><div class="dg-val mono">₱${m.price.toFixed(2)}</div></div>
+    <div class="dg-row"><div class="dg-label">Cost per Gram</div><div class="dg-val mono">${m.cpg ? '₱'+m.cpg.toFixed(6)+'/g' : '—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Supplier Name</div><div class="dg-val">${m.supplier||'—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Supplier Code</div><div class="dg-val mono">${m.supcode||'—'}</div></div>
+    <div class="dg-row"><div class="dg-label">Added</div><div class="dg-val" style="font-size:12px">${new Date(m.ts).toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</div></div>
+  `;
+  document.getElementById('vm-edit-btn').onclick = () => { closeModal('viewModal'); editMaterial(id); };
+  document.getElementById('vm-delete-btn').onclick = () => { closeModal('viewModal'); confirmDelete(id); };
+  openModal('viewModal');
+}
+
+function editMaterial(id) {
+  const m = materials.find(x => x.id === id);
+  if(!m) return;
+
+  editTargetId = id;
+  selectType(m.type);
+
+  document.getElementById('f-category').value = m.category || '';
+  updateSubcategory();
+  document.getElementById('f-subcategory').value = m.subcat || '';
+  document.getElementById('f-name').value = m.name || '';
+  document.getElementById('f-brand').value = m.brand || '';
+  document.getElementById('f-sap').value = m.sap || '';
+  document.getElementById('f-pax').value = m.pax || '';
+  document.getElementById('f-unit').value = m.unit || '';
+  document.getElementById('f-price').value = m.price || '';
+  document.getElementById('f-weight').value = m.weight ?? '';
+  document.getElementById('f-cpg').value = m.cpg ? '₱' + Number(m.cpg).toFixed(6) + ' /g' : '';
+  document.getElementById('f-supplier').value = m.supplier || '';
+
+  const saveBtn = document.getElementById('save-material-btn');
+  if(saveBtn) saveBtn.textContent = 'Update Material';
+
+  showPage('add', document.querySelectorAll('.nav-tab')[1]);
+}
+
+function confirmDelete(id) {
+  deleteTargetId = id;
+  const m = materials.find(x=>x.id===id);
+  document.getElementById('confirm-body').innerHTML = `Delete <strong style="color:var(--text)">${m?m.name:'this material'}</strong>? This cannot be undone.`;
+  document.getElementById('confirm-delete-btn').onclick = () => {
+    materials = materials.filter(x=>x.id!==deleteTargetId);
+    closeModal('confirmModal');
+    toast('ok','Material deleted');
+    refreshAll();
+    saveInventory();
+  };
+  openModal('confirmModal');
+}
+
+// ══════════ EXPORT ══════════
+function exportCSV() {
+  const rows = [['ID','Type','Category','Subcategory','Item Name','Brand','SAP Code','Pax Size','Unit','Net Price','Weight(g)','Cost/g','Supplier','Supplier Code','Date Added']];
+  materials.forEach(m=>rows.push([
+    m.id, m.type, m.category||'', m.subcat||'', m.name, m.brand||'', m.sap||'',
+    m.pax||'', m.unit||'', m.price, m.weight||'', m.cpg?m.cpg.toFixed(6):'',
+    m.supplier||'', m.supcode||'', new Date(m.ts).toLocaleDateString('en-PH')
+  ]));
+  const csv = rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'MatrixDB_Materials_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  toast('ok','CSV exported');
+}
+
+// ══════════ HELPERS ══════════
+function typeBadge(type) {
+  const map = { packaging:'badge-pkg', raw:'badge-raw', supply:'badge-sup' };
+  const label = { packaging:'📦 Packaging', raw:'🌾 Raw', supply:'🛢 Supply' };
+  return `<span class="badge ${map[type]||'badge-amber'}">${label[type]||type}</span>`;
+}
+
+function typeBadgeHTML(type) {
+  return typeBadge(type);
+}
+
+function filterType(type, btn) {
+  activeFilter = type;
+  document.querySelectorAll('aside .sb-item').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  document.getElementById('reg-type').value = type;
+  renderRegistry();
+  showPage('registry', document.querySelectorAll('.nav-tab')[2]);
+}
+
+function setCatFilter(cat) {
+  document.getElementById('reg-cat').value = cat;
+  renderRegistry();
+  showPage('registry', document.querySelectorAll('.nav-tab')[2]);
+}
+
+// ══════════ MODAL ══════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ══════════ NAV ══════════
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(name==='registry') renderRegistry();
+  if(name==='dashboard') renderDashboard();
+}
+
+// ══════════ TOAST ══════════
+function toast(type, msg) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span class="ti">${type==='ok'?'✓':type==='err'?'✕':'ℹ'}</span>${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ══════════ BOOT ══════════
+loadInventory().then(refreshAll);
+  </script>
+  </body>
+  </html>
