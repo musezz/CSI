@@ -900,7 +900,8 @@ tbody tr:hover td { background: var(--surface2); }
   let selectedType = '';
   let editTargetId = null;
   let deleteTargetId = null;
-  const INVENTORY_API_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/inventory' : '/api/inventory';
+  const STORAGE_KEY = 'matrixdb-inventory-state-v1';
+  const API_STATE_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/state' : '/api/state';
  
   // ══════════ TAXONOMY ══════════
   const TAXONOMY = {
@@ -1094,6 +1095,12 @@ tbody tr:hover td { background: var(--surface2); }
 
   function genId() { return 'M-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substr(2,4).toUpperCase(); }
 
+  function extractInventory(payload) {
+    if(Array.isArray(payload)) return payload;
+    if(payload && Array.isArray(payload.inventory)) return payload.inventory;
+    return [];
+  }
+
   function normalizeMaterial(raw) {
     if(!raw || typeof raw !== 'object') return null;
     const price = Number(raw.price) || 0;
@@ -1230,25 +1237,47 @@ tbody tr:hover td { background: var(--surface2); }
 
   async function loadInventory() {
     try {
-      const response = await fetch(INVENTORY_API_URL);
+      const response = await fetch(API_STATE_URL);
       if(response.ok) {
         const payload = await response.json();
-        materials = Array.isArray(payload) ? payload.map(normalizeMaterial).filter(Boolean) : [];
+        materials = extractInventory(payload).map(normalizeMaterial).filter(Boolean);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
         return;
       }
     } catch(_error) {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw) {
+        try {
+          materials = JSON.parse(raw).map(normalizeMaterial).filter(Boolean);
+          return;
+        } catch(_parseError) {
+          materials = [];
+          return;
+        }
+      }
       materials = [];
       return;
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) {
+      try {
+        materials = JSON.parse(raw).map(normalizeMaterial).filter(Boolean);
+        return;
+      } catch(_parseError) {
+        materials = [];
+        return;
+      }
     }
     materials = [];
   }
 
   async function saveInventory() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
     try {
-      const response = await fetch(INVENTORY_API_URL, {
+      const response = await fetch(API_STATE_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(materials)
+        body: JSON.stringify({ inventory: materials })
       });
       return response.ok;
     } catch(_error) {

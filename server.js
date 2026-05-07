@@ -8,6 +8,7 @@ const { open } = require('sqlite');
 const app = express();
 const PORT = process.env.PORT || 3000;
 const DATA_DIR = path.join(__dirname, 'data');
+const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const DB_PATH = path.join(DATA_DIR, 'foodchain.db');
 
 let db;
@@ -17,7 +18,8 @@ const STATE_TABLES = {
   batches: { table: 'batches_state', column: 'batches_json' },
   handlers: { table: 'handlers_state', column: 'handlers_json' },
   activity: { table: 'activity_state', column: 'activity_json' },
-  notifications: { table: 'notifications_state', column: 'notifications_json' }
+  notifications: { table: 'notifications_state', column: 'notifications_json' },
+  inventory: { table: 'inventory_state', column: 'materials_json' }
 };
 
 function emptyState() {
@@ -141,25 +143,46 @@ async function writeStateArray(table, column, value) {
   );
 }
 
+function makeBackupName(label) {
+  return `${label}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
+}
+
+async function writeBackupSnapshot(label, payload) {
+  fs.mkdirSync(BACKUP_DIR, { recursive: true });
+  const snapshot = {
+    label,
+    savedAt: new Date().toISOString(),
+    payload
+  };
+  const content = JSON.stringify(snapshot, null, 2);
+  await Promise.all([
+    fs.promises.writeFile(path.join(BACKUP_DIR, 'latest.json'), content, 'utf8'),
+    fs.promises.writeFile(path.join(BACKUP_DIR, makeBackupName(label)), content, 'utf8')
+  ]);
+}
+
 async function readCombinedState() {
-  const [logs, batches, handlers, activity, notifications] = await Promise.all([
+  const [logs, batches, handlers, activity, notifications, inventory] = await Promise.all([
     readStateArray(STATE_TABLES.logs.table, STATE_TABLES.logs.column),
     readStateArray(STATE_TABLES.batches.table, STATE_TABLES.batches.column),
     readStateArray(STATE_TABLES.handlers.table, STATE_TABLES.handlers.column),
     readStateArray(STATE_TABLES.activity.table, STATE_TABLES.activity.column),
-    readStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column)
+    readStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column),
+    readStateArray(STATE_TABLES.inventory.table, STATE_TABLES.inventory.column)
   ]);
 
-  return { logs, batches, handlers, activity, notifications };
+  return { logs, batches, handlers, activity, notifications, inventory };
 }
 
 async function writeCombinedState(state) {
+  const currentState = await readCombinedState();
   const normalized = {
     logs: Array.isArray(state.logs) ? state.logs : [],
     batches: Array.isArray(state.batches) ? state.batches : [],
     handlers: Array.isArray(state.handlers) ? state.handlers : [],
     activity: Array.isArray(state.activity) ? state.activity : [],
-    notifications: Array.isArray(state.notifications) ? state.notifications : []
+    notifications: Array.isArray(state.notifications) ? state.notifications : [],
+    inventory: Array.isArray(state.inventory) ? state.inventory : currentState.inventory
   };
 
   await Promise.all([
@@ -167,13 +190,16 @@ async function writeCombinedState(state) {
     writeStateArray(STATE_TABLES.batches.table, STATE_TABLES.batches.column, normalized.batches),
     writeStateArray(STATE_TABLES.handlers.table, STATE_TABLES.handlers.column, normalized.handlers),
     writeStateArray(STATE_TABLES.activity.table, STATE_TABLES.activity.column, normalized.activity),
-    writeStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column, normalized.notifications)
+    writeStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column, normalized.notifications),
+    writeStateArray(STATE_TABLES.inventory.table, STATE_TABLES.inventory.column, normalized.inventory)
   ]);
 
   await db.run(
     'UPDATE app_state SET state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
     JSON.stringify(normalized)
   );
+
+  await writeBackupSnapshot('state', normalized);
 
   return normalized;
 }
@@ -223,9 +249,23 @@ app.put('/api/inventory', async (req, res) => {
       'UPDATE inventory_state SET materials_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
       JSON.stringify(payload)
     );
+    await writeBackupSnapshot('inventory', { inventory: payload });
     return res.json({ ok: true });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to save inventory.' });
+  }
+});
+
+app.get('/api/backup/latest', async (_req, res) => {
+  try {
+    const latestPath = path.join(BACKUP_DIR, 'latest.json');
+    if (!fs.existsSync(latestPath)) {
+      return res.status(404).json({ error: 'No backup found.' });
+    }
+    const raw = await fs.promises.readFile(latestPath, 'utf8');
+    return res.json(JSON.parse(raw));
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to read backup.' });
   }
 });
 
