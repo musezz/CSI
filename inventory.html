@@ -781,18 +781,14 @@ tbody tr:hover td { background: var(--surface2); }
         <!-- PRICING -->
         <div class="form-section">
           <div class="form-section-title">Pricing</div>
-          <div class="form-grid form-grid-3">
+            <div class="form-grid form-grid-2">
             <div class="fg">
               <label>Net Price</label>
-              <input id="f-price" type="number" step="0.01" placeholder="0.00" oninput="calcCostPerGram()">
-            </div>
-            <div class="fg">
-              <label>Weight (grams) — for cost per gram</label>
-              <input id="f-weight" type="number" step="0.01" placeholder="0.00" oninput="calcCostPerGram()">
+                <input id="f-price" type="number" step="0.01" placeholder="0.00">
             </div>
             <div class="fg">
               <label>Cost per Gram</label>
-              <input id="f-cpg" class="computed" readonly placeholder="Auto-computed">
+                <input id="f-cpg" type="number" step="0.000001" placeholder="0.000000">
             </div>
           </div>
         </div>
@@ -1157,13 +1153,6 @@ tbody tr:hover td { background: var(--surface2); }
     }
   }
  
-  function calcCostPerGram() {
-    const price = parseFloat(document.getElementById('f-price').value) || 0;
-    const weight = parseFloat(document.getElementById('f-weight').value) || 0;
-    const cpgEl = document.getElementById('f-cpg');
-    cpgEl.value = (price > 0 && weight > 0) ? '₱' + (price/weight).toFixed(6) + ' /g' : '';
-  }
- 
   // ══════════ SUBMIT ══════════
   async function submitMaterial() {
     const type = document.getElementById('f-type').value;
@@ -1175,8 +1164,8 @@ tbody tr:hover td { background: var(--surface2); }
     if(!name) { toast('err','Item Name is required'); return; }
     if(!supplier) { toast('err','Supplier Name is required'); return; }
  
-    const weight = parseFloat(document.getElementById('f-weight').value) || null;
-    const cpg = (price && weight) ? (price/weight) : null;
+    const cpgInput = parseFloat(document.getElementById('f-cpg').value);
+    const cpg = Number.isFinite(cpgInput) ? cpgInput : null;
  
     const mat = {
       id: editTargetId || genId(),
@@ -1188,7 +1177,7 @@ tbody tr:hover td { background: var(--surface2); }
       sap: document.getElementById('f-sap').value.trim() || autoSAP(type),
       pax: document.getElementById('f-pax').value.trim(),
       unit: document.getElementById('f-unit').value,
-      price, weight, cpg,
+      price, weight: null, cpg,
       supplier,
       supcode: '',
       ts: new Date()
@@ -1218,7 +1207,7 @@ tbody tr:hover td { background: var(--surface2); }
  
   function resetForm() {
     ['f-type','f-category','f-subcategory','f-name','f-brand','f-sap','f-pax','f-unit',
-     'f-price','f-weight','f-cpg','f-supplier'].forEach(id => {
+     'f-price','f-cpg','f-supplier'].forEach(id => {
       const el = document.getElementById(id);
       if(el) { if(el.tagName==='INPUT'||el.tagName==='TEXTAREA') el.value=''; else if(el.tagName==='SELECT') el.selectedIndex=0; }
     });
@@ -1429,8 +1418,7 @@ function editMaterial(id) {
   document.getElementById('f-pax').value = m.pax || '';
   document.getElementById('f-unit').value = m.unit || '';
   document.getElementById('f-price').value = m.price || '';
-  document.getElementById('f-weight').value = m.weight ?? '';
-  document.getElementById('f-cpg').value = m.cpg ? '₱' + Number(m.cpg).toFixed(6) + ' /g' : '';
+  document.getElementById('f-cpg').value = m.cpg ?? '';
   document.getElementById('f-supplier').value = m.supplier || '';
 
   const saveBtn = document.getElementById('save-material-btn');
@@ -1455,10 +1443,10 @@ function confirmDelete(id) {
 
 // ══════════ EXPORT ══════════
 function exportCSV() {
-  const rows = [['ID','Type','Category','Subcategory','Item Name','Brand','SAP Code','Pax Size','Unit','Net Price','Weight(g)','Cost/g','Supplier','Supplier Code','Date Added']];
+  const rows = [['ID','Type','Category','Subcategory','Item Name','Brand','SAP Code','Pax Size','Unit','Net Price','Cost/g','Supplier','Supplier Code','Date Added']];
   materials.forEach(m=>rows.push([
     m.id, m.type, m.category||'', m.subcat||'', m.name, m.brand||'', m.sap||'',
-    m.pax||'', m.unit||'', m.price, m.weight||'', m.cpg?m.cpg.toFixed(6):'',
+    m.pax||'', m.unit||'', m.price, m.cpg?m.cpg.toFixed(6):'',
     m.supplier||'', m.supcode||'', new Date(m.ts).toLocaleDateString('en-PH')
   ]));
   const csv = rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');

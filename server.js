@@ -12,6 +12,14 @@ const DB_PATH = path.join(DATA_DIR, 'foodchain.db');
 
 let db;
 
+const STATE_TABLES = {
+  logs: { table: 'logs_state', column: 'logs_json' },
+  batches: { table: 'batches_state', column: 'batches_json' },
+  handlers: { table: 'handlers_state', column: 'handlers_json' },
+  activity: { table: 'activity_state', column: 'activity_json' },
+  notifications: { table: 'notifications_state', column: 'notifications_json' }
+};
+
 function emptyState() {
   return {
     logs: [],
@@ -37,6 +45,36 @@ async function initDb() {
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
 
+    CREATE TABLE IF NOT EXISTS logs_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      logs_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS batches_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      batches_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS handlers_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      handlers_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS activity_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      activity_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS notifications_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      notifications_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
     CREATE TABLE IF NOT EXISTS inventory_state (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       materials_json TEXT NOT NULL,
@@ -52,6 +90,26 @@ async function initDb() {
     );
   }
 
+  const legacyRow = await db.get('SELECT state_json FROM app_state WHERE id = 1');
+  const legacyState = (() => {
+    try {
+      return JSON.parse(legacyRow?.state_json || '{}');
+    } catch (_error) {
+      return {};
+    }
+  })();
+
+  for (const [key, meta] of Object.entries(STATE_TABLES)) {
+    const row = await db.get(`SELECT id FROM ${meta.table} WHERE id = 1`);
+    if (!row) {
+      const seedValue = Array.isArray(legacyState[key]) ? legacyState[key] : [];
+      await db.run(
+        `INSERT INTO ${meta.table} (id, ${meta.column}) VALUES (1, ?)`,
+        JSON.stringify(seedValue)
+      );
+    }
+  }
+
   const inventoryExisting = await db.get('SELECT id FROM inventory_state WHERE id = 1');
   if (!inventoryExisting) {
     await db.run(
@@ -59,6 +117,65 @@ async function initDb() {
       JSON.stringify([])
     );
   }
+}
+
+function parseJsonArray(value) {
+  if (!value) return [];
+  try {
+    const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_error) {
+    return [];
+  }
+}
+
+async function readStateArray(table, column) {
+  const row = await db.get(`SELECT ${column} AS value FROM ${table} WHERE id = 1`);
+  return parseJsonArray(row?.value);
+}
+
+async function writeStateArray(table, column, value) {
+  await db.run(
+    `UPDATE ${table} SET ${column} = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1`,
+    JSON.stringify(Array.isArray(value) ? value : [])
+  );
+}
+
+async function readCombinedState() {
+  const [logs, batches, handlers, activity, notifications] = await Promise.all([
+    readStateArray(STATE_TABLES.logs.table, STATE_TABLES.logs.column),
+    readStateArray(STATE_TABLES.batches.table, STATE_TABLES.batches.column),
+    readStateArray(STATE_TABLES.handlers.table, STATE_TABLES.handlers.column),
+    readStateArray(STATE_TABLES.activity.table, STATE_TABLES.activity.column),
+    readStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column)
+  ]);
+
+  return { logs, batches, handlers, activity, notifications };
+}
+
+async function writeCombinedState(state) {
+  const normalized = {
+    logs: Array.isArray(state.logs) ? state.logs : [],
+    batches: Array.isArray(state.batches) ? state.batches : [],
+    handlers: Array.isArray(state.handlers) ? state.handlers : [],
+    activity: Array.isArray(state.activity) ? state.activity : [],
+    notifications: Array.isArray(state.notifications) ? state.notifications : []
+  };
+
+  await Promise.all([
+    writeStateArray(STATE_TABLES.logs.table, STATE_TABLES.logs.column, normalized.logs),
+    writeStateArray(STATE_TABLES.batches.table, STATE_TABLES.batches.column, normalized.batches),
+    writeStateArray(STATE_TABLES.handlers.table, STATE_TABLES.handlers.column, normalized.handlers),
+    writeStateArray(STATE_TABLES.activity.table, STATE_TABLES.activity.column, normalized.activity),
+    writeStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column, normalized.notifications)
+  ]);
+
+  await db.run(
+    'UPDATE app_state SET state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
+    JSON.stringify(normalized)
+  );
+
+  return normalized;
 }
 
 app.use(cors());
@@ -71,12 +188,8 @@ app.get('/api/health', (_req, res) => {
 
 app.get('/api/state', async (_req, res) => {
   try {
-    const row = await db.get('SELECT state_json FROM app_state WHERE id = 1');
-    if (!row) {
-      return res.json(emptyState());
-    }
-    const parsed = JSON.parse(row.state_json || '{}');
-    return res.json({ ...emptyState(), ...parsed });
+    const state = await readCombinedState();
+    return res.json({ ...emptyState(), ...state });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to read state.' });
   }
@@ -84,20 +197,7 @@ app.get('/api/state', async (_req, res) => {
 
 app.put('/api/state', async (req, res) => {
   try {
-    const payload = req.body || {};
-    const state = {
-      logs: Array.isArray(payload.logs) ? payload.logs : [],
-      batches: Array.isArray(payload.batches) ? payload.batches : [],
-      handlers: Array.isArray(payload.handlers) ? payload.handlers : [],
-      activity: Array.isArray(payload.activity) ? payload.activity : [],
-      notifications: Array.isArray(payload.notifications) ? payload.notifications : []
-    };
-
-    await db.run(
-      'UPDATE app_state SET state_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
-      JSON.stringify(state)
-    );
-
+    const state = await writeCombinedState(req.body || {});
     return res.json({ ok: true });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to save state.' });
