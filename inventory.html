@@ -137,6 +137,32 @@ main { padding: 28px; max-width: 1100px; margin: 18px auto 80px; position: relat
 .nav-tab.active { background: var(--surface2); color: var(--amber); box-shadow: var(--shadow); }
  
 .hdr-actions { display: flex; align-items: center; gap: 10px; }
+
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.sync-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+.sync-badge.ok { color: var(--sage); background: var(--sage-bg); border-color: rgba(122,170,126,0.18); }
+.sync-badge.warn { color: var(--amber); background: var(--amber-bg); border-color: rgba(232,160,69,0.18); }
+.sync-badge.error { color: var(--red); background: var(--red-bg); border-color: rgba(224,92,92,0.18); }
+.sync-badge.pending { color: var(--muted); background: rgba(122,114,104,0.08); border-color: rgba(122,114,104,0.18); }
  
 /* ── BUTTONS ── */
 .btn {
@@ -584,6 +610,7 @@ tbody tr:hover td { background: var(--surface2); }
     <button class="nav-tab" onclick="showPage('registry',this)">Registry</button>
   </div>
   <div class="hdr-actions">
+    <div class="sync-badge pending" id="db-status">Checking sync...</div>
     <button class="btn btn-ghost btn-sm" onclick="exportCSV()">↓ Export CSV</button>
     <button class="btn btn-amber btn-sm" onclick="showPage('add', document.querySelectorAll('.nav-tab')[1])">+ Add Material</button>
     <button class="btn btn-ghost btn-sm" onclick="window.location.href='index.html'">← Back to Dashboard</button>
@@ -1243,45 +1270,19 @@ tbody tr:hover td { background: var(--surface2); }
       if(response.ok) {
         const payload = await response.json();
         materials = extractInventory(payload).map(normalizeMaterial).filter(Boolean);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
-        return;
-      }
-      const fallbackResponse = await fetch(API_STATE_URL);
-      if(fallbackResponse.ok) {
-        const payload = await fallbackResponse.json();
-        materials = extractInventory(payload).map(normalizeMaterial).filter(Boolean);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
+        setSyncStatus('Synced to database', 'ok');
         return;
       }
     } catch(_error) {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if(raw) {
-        try {
-          materials = JSON.parse(raw).map(normalizeMaterial).filter(Boolean);
-          return;
-        } catch(_parseError) {
-          materials = [];
-          return;
-        }
-      }
       materials = [];
+      setSyncStatus('Database unavailable', 'error');
       return;
     }
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if(raw) {
-      try {
-        materials = JSON.parse(raw).map(normalizeMaterial).filter(Boolean);
-        return;
-      } catch(_parseError) {
-        materials = [];
-        return;
-      }
-    }
     materials = [];
+    setSyncStatus('No saved data yet', 'error');
   }
 
   async function saveInventory() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
     try {
       const response = await fetch(API_INVENTORY_URL, {
         method: 'PUT',
@@ -1289,19 +1290,22 @@ tbody tr:hover td { background: var(--surface2); }
         body: JSON.stringify(materials)
       });
       if(response.ok) {
+        setSyncStatus('Saved to database', 'ok');
         return true;
       }
-
-      const fallbackResponse = await fetch(API_STATE_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inventory: materials })
-      });
-      return fallbackResponse.ok;
     } catch(_error) {
+      setSyncStatus('Database save failed', 'error');
       return false;
     }
+    setSyncStatus('Database save failed', 'error');
     return false;
+  }
+
+  function setSyncStatus(message, tone) {
+    const badge = document.getElementById('db-status');
+    if(!badge) return;
+    badge.textContent = message;
+    badge.className = `sync-badge ${tone || 'pending'}`.trim();
   }
  
   function updateSidebar() {

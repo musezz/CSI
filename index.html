@@ -83,6 +83,51 @@
     padding: 4px 10px;
   }
 
+  .sync-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    border-radius: 20px;
+    padding: 4px 10px;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+
+  .sync-badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 auto;
+  }
+
+  .sync-badge.ok {
+    color: var(--green);
+    background: rgba(0,229,160,0.08);
+    border-color: rgba(0,229,160,0.18);
+  }
+
+  .sync-badge.warn {
+    color: var(--warn);
+    background: rgba(245,197,66,0.08);
+    border-color: rgba(245,197,66,0.18);
+  }
+
+  .sync-badge.error {
+    color: var(--red);
+    background: rgba(255,77,109,0.08);
+    border-color: rgba(255,77,109,0.18);
+  }
+
+  .sync-badge.pending {
+    color: var(--text-dim);
+    background: rgba(138,147,168,0.08);
+    border-color: rgba(138,147,168,0.18);
+  }
+
   .pulse {
     width: 7px; height: 7px;
     background: var(--accent);
@@ -803,6 +848,7 @@
   </div>
   <div class="header-right">
     <div class="live-badge"><div class="pulse"></div> LIVE</div>
+    <div class="sync-badge pending" id="db-status">Checking sync...</div>
     <div class="clock" id="clock">--:--:--</div>
     <div class="notif-wrap">
       <button class="notif-btn" onclick="toggleNotifications()">&#x1F514;<span class="notif-count" id="notif-count">0</span></button>
@@ -1256,16 +1302,27 @@ async function saveState() {
     activity,
     notifications
   };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   try {
-    await fetch(API_STATE_URL, {
+    const response = await fetch(API_STATE_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(state)
     });
+    if(response.ok) {
+      setSyncStatus('Saved to database', 'ok');
+    } else {
+      setSyncStatus('Database save failed', 'error');
+    }
   } catch(_e) {
-    // Keep local copy when backend is offline.
+    setSyncStatus('Database save failed', 'error');
   }
+}
+
+function setSyncStatus(message, tone) {
+  const badge = document.getElementById('db-status');
+  if(!badge) return;
+  badge.textContent = message;
+  badge.className = `sync-badge ${tone || 'pending'}`.trim();
 }
 
 function applyState(parsed) {
@@ -1303,20 +1360,13 @@ async function loadState() {
     if(res.ok) {
       const remoteState = await res.json();
       applyState(remoteState);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteState));
+      setSyncStatus('Synced to database', 'ok');
       return;
     }
   } catch(_e) {
-    // Fall back to local copy.
   }
-
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if(!raw) return;
-  try {
-    applyState(JSON.parse(raw));
-  } catch(_e) {
-    clearStateInMemory();
-  }
+  clearStateInMemory();
+  setSyncStatus('Database unavailable', 'error');
 }
 
 // ======== DATA HELPERS ========

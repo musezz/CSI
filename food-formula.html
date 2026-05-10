@@ -90,6 +90,33 @@ header {
 
 .hdr-actions { display: flex; align-items: center; gap: 12px; }
 
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.sync-badge::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 auto;
+}
+
+.sync-badge.ok { color: var(--success); background: var(--success-bg); border-color: rgba(109,181,132,0.2); }
+.sync-badge.warn { color: var(--warn); background: var(--warn-bg); border-color: rgba(212,165,116,0.2); }
+.sync-badge.error { color: var(--danger); background: var(--danger-bg); border-color: rgba(200,107,95,0.2); }
+.sync-badge.pending { color: var(--muted); background: rgba(138,138,138,0.08); border-color: rgba(138,138,138,0.18); }
+
 /* ── LAYOUT ── */
 .app { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 64px); }
 
@@ -172,6 +199,527 @@ main {
 
 .tab-content { display: none; }
 .tab-content.active { display: block; }
+
+.sheet-info-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-info-box label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+
+.sheet-input {
+  width: 100%;
+  border: 1px solid var(--border2);
+  background: var(--white);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.sheet-input:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(201,146,42,0.08);
+}
+
+.sheet-input-dark {
+  background: rgba(255,255,255,0.04);
+  border-color: rgba(255,255,255,0.12);
+  color: #f7e8cb;
+  text-transform: uppercase;
+}
+
+.sheet-input-dark::placeholder {
+  color: rgba(247,232,203,0.35);
+}
+
+.costing-hero {
+  background: linear-gradient(180deg, #2d2722 0%, #2a241f 100%);
+  border: 1px solid rgba(201,146,42,0.42);
+  border-radius: 14px;
+  padding: 22px 24px 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 18px 40px rgba(28,22,17,0.14);
+}
+
+.costing-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.costing-chip-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.costing-chip {
+  background: #1f1a16;
+  color: #f7c24d;
+  border-radius: 9px;
+  padding: 11px 16px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+.costing-chip-add {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px dashed rgba(255,255,255,0.18);
+  background: rgba(255,255,255,0.04);
+  color: #f6ead0;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.costing-hero-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.costing-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 1.1fr) minmax(300px, 0.9fr);
+  gap: 22px;
+  align-items: start;
+}
+
+.costing-hero-form {
+  display: grid;
+  grid-template-columns: 1.6fr 1.1fr;
+  gap: 12px 18px;
+}
+
+.costing-hero-form .sheet-info-box:first-child,
+.costing-hero-form .sheet-info-box:last-child {
+  grid-column: 1 / -1;
+  max-width: 280px;
+}
+
+.costing-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.costing-stat-card {
+  min-height: 84px;
+  border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.03);
+  padding: 12px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.costing-stat-card-accent {
+  background: rgba(255,198,77,0.08);
+  border-color: rgba(255,198,77,0.35);
+}
+
+.costing-stat-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: rgba(247,232,203,0.78);
+}
+
+.costing-stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #f7c24d;
+  line-height: 1;
+}
+
+.costing-sheet-meta {
+  margin-top: 12px;
+  font-size: 12px;
+  color: rgba(247,232,203,0.74);
+}
+
+.costing-table-shell {
+  border: 1px solid #e5d7bb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fffaf0;
+}
+
+.costing-table-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: #fbf3e1;
+  border-bottom: 1px solid #ead7b5;
+}
+
+.costing-table-head-title,
+.costing-table-head-count {
+  font-family: 'DM Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 12px;
+  color: #c28a1d;
+}
+
+.costing-sheet-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #fff;
+}
+
+.costing-sheet-table thead th {
+  background: #1f1a16;
+  color: #f2c04e;
+  border-bottom: 1px solid #3a2f22;
+  border-right: 1px solid #3a2f22;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  padding: 12px 12px;
+}
+
+.costing-sheet-table thead th:last-child {
+  border-right: none;
+}
+
+.costing-sheet-table tbody td {
+  background: #fffdf8;
+  border-bottom: 1px solid #eadfcb;
+  border-right: 1px solid #eadfcb;
+  color: #2d2417;
+  padding: 0;
+}
+
+.costing-sheet-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.costing-sheet-table tbody tr:hover td {
+  background: #fffaf0;
+}
+
+.costing-sheet-table tbody td:nth-child(7),
+.costing-sheet-table tbody td:nth-child(8) {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.costing-sheet-table tbody td:nth-child(7) {
+  background: #fff7d7;
+  color: #c98d18;
+}
+
+.costing-sheet-table tbody td:nth-child(8) {
+  background: #fdf1c5;
+  color: #1f1a16;
+}
+
+.costing-sheet-table tbody td:last-child {
+  width: 36px;
+  text-align: center;
+  background: #fff;
+}
+
+.costing-sheet-table .cell-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 12px;
+  border: none;
+  background: transparent;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: #2f2416;
+}
+
+.costing-sheet-table .cell-input:focus {
+  outline: none;
+  background: rgba(255, 247, 214, 0.65);
+}
+
+.costing-sheet-table .cell-computed {
+  text-align: center;
+}
+
+.del-row-btn {
+  width: 100%;
+  min-height: 50px;
+  border: none;
+  background: transparent;
+  color: #a99682;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.del-row-btn:hover {
+  color: #c98d18;
+  background: #fff3cf;
+}
+
+.costing-add-link {
+  width: 100%;
+  border: none;
+  border-top: 1px dashed #ead7b5;
+  background: #fdf7ea;
+  color: #c98d18;
+  text-align: left;
+  padding: 12px 16px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.costing-add-link:hover {
+  background: #fff3d4;
+}
+
+.costing-sheet-table .tc-cell,
+.costing-sheet-table .cg-cell {
+  text-align: center;
+}
+
+.costing-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: #fffdf8;
+  border: 1px solid #e9dcc6;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.costing-summary-strip .sum-item {
+  padding: 14px 16px;
+  border-right: 1px solid #e9dcc6;
+  min-height: 72px;
+  background: #fffdf8;
+}
+
+.costing-summary-strip .sum-item:last-child {
+  border-right: none;
+}
+
+.costing-summary-strip .sum-item.highlight {
+  background: #fff5e2;
+}
+
+.costing-summary-strip .sum-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #b38936;
+  margin-bottom: 10px;
+}
+
+.costing-summary-strip .sum-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #101010;
+}
+
+.costing-summary-strip .sum-item.highlight .sum-val {
+  color: #d79e2e;
+}
+
+.costing-footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid #e8dcc7;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.costing-footer-panel {
+  padding: 20px 22px 18px;
+  background: #fff;
+}
+
+.costing-footer-panel-right {
+  border-left: 1px solid #e8dcc7;
+}
+
+.footer-panel-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #8f7a55;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  margin-bottom: 18px;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  min-height: 34px;
+}
+
+.footer-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: #7e6a4b;
+  min-width: 120px;
+}
+
+.footer-label-strong {
+  color: #1f1a16;
+  font-weight: 700;
+}
+
+.footer-input {
+  width: 120px;
+  height: 34px;
+  background: #fbf7ef;
+  border: 1px solid #e5d7be;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: #1f1a16;
+}
+
+.footer-input-small {
+  width: 80px;
+}
+
+.footer-val {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1f1a16;
+}
+
+.footer-val-alert {
+  color: #d63636;
+}
+
+.footer-val-large {
+  font-size: 18px;
+}
+
+.footer-val-gold {
+  color: #d79e2e;
+}
+
+.footer-unit {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: #8f7a55;
+  margin-left: 6px;
+}
+
+.footer-row-highlight {
+  background: #f7e778;
+  border-radius: 9px;
+  padding: 10px 12px;
+  margin: 8px 0 12px;
+}
+
+@media (max-width: 980px) {
+  .costing-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .costing-footer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .costing-footer-panel-right {
+    border-left: none;
+    border-top: 1px solid #e8dcc7;
+  }
+}
+
+@media (max-width: 640px) {
+  .costing-summary-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .footer-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .footer-label,
+  .footer-input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .footer-row-highlight {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 1100px) {
+  .costing-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .costing-hero-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .costing-hero-form .sheet-info-box:first-child,
+  .costing-hero-form .sheet-info-box:last-child {
+    grid-column: auto;
+    max-width: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .costing-hero-form,
+  .costing-hero-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .costing-chip {
+    font-size: 18px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .costing-hero-actions {
+    width: 100%;
+  }
+
+  .costing-hero-actions .btn {
+    flex: 1 1 auto;
+  }
+}
 
 /* ── PAGE HEADER ── */
 .page-header {
@@ -364,6 +912,10 @@ main {
   animation: modalIn 0.2s ease;
 }
 
+.modal-wide {
+  width: min(1100px, 96vw);
+}
+
 @keyframes modalIn {
   from { opacity: 0; transform: translateY(-10px) scale(0.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
@@ -462,6 +1014,7 @@ input:focus, select:focus, textarea:focus {
     </div>
   </div>
   <div class="hdr-actions">
+    <div class="sync-badge pending" id="db-status">Checking sync...</div>
     <button class="btn btn-primary btn-sm" onclick="openFormula()">+ New Recipe</button>
   </div>
 </header>
@@ -478,6 +1031,9 @@ input:focus, select:focus, textarea:focus {
       </button>
       <button class="sb-item" onclick="showTab('costing')">
         <span>💰 Costing</span>
+      </button>
+      <button class="sb-item" onclick="openAllCostingSheetsView()">
+        <span>🗂️ Saved Sheets</span>
       </button>
     </div>
 
@@ -621,98 +1177,129 @@ input:focus, select:focus, textarea:focus {
       <div id="costing-empty" style="text-align: center; padding: 60px 20px; color: var(--muted);">
         <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
         <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Select a Recipe</div>
-        <div>Click on a recipe from the Products list to view its costing sheet.</div>
+        <div>Click View Costing on a recipe to start a new costing sheet.</div>
       </div>
-      <div id="costing-content" style="display: none; background: var(--bg); padding: 32px;">
-        <!-- HEADER INFO -->
-        <table style="width: 100%; margin-bottom: 24px; font-size: 13px; border-collapse: collapse;">
-          <tr style="background: var(--primary-bg);">
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); width: 20%;"><strong>PRODUCT NAME:</strong></td>
-            <td style="padding: 8px 12px; background: #ffff00; color: #000; font-weight: 700;" id="costing-recipe-name">RECIPE NAME</td>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">WEIGHT</td>
-            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">141</td>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">NO. OF PCS.</td>
-            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">1</td>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">SHAPE</td>
-            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">●</td>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">TOTAL DW.</td>
-            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">141</td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text);"><strong>FORMULA NAME:</strong></td>
-            <td style="padding: 8px 12px; background: var(--surface);" id="costing-formula-name">-</td>
-            <td colspan="8"></td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text);"><strong>CLIENT:</strong></td>
-            <td style="padding: 8px 12px; background: var(--surface);" id="costing-client-field">-</td>
-            <td colspan="8"></td>
-          </tr>
-          <tr>
-            <td style="padding: 8px 12px; font-weight: 600; color: var(--text);"><strong>PRICE UPDATE:</strong></td>
-            <td style="padding: 8px 12px; background: #ffcccc; color: #c00; font-weight: 700;" id="costing-price-update">-</td>
-            <td colspan="8"></td>
-          </tr>
-        </table>
+      <div id="costing-content" style="display: none; background: var(--bg); padding: 24px;">
+        <div class="costing-hero">
+          <div class="costing-hero-top">
+            <div class="costing-chip-row">
+              <div class="costing-chip" id="costing-recipe-name">BANANA CHOCOLATE MUFFIN</div>
+              <button class="costing-chip-add" type="button" onclick="newCostingSheet()">+</button>
+            </div>
+            <div class="costing-hero-actions">
+              <button class="btn btn-ghost btn-sm" onclick="newCostingSheet()">+ New Costing Sheet</button>
+              <button class="btn btn-gold btn-sm" onclick="saveCostingSheet()">Save Costing Sheet</button>
+            </div>
+          </div>
 
-        <!-- INGREDIENTS TABLE -->
-        <table style="width: 100%; margin-bottom: 24px; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border);">
-          <thead style="background: var(--surface2); border-bottom: 2px solid var(--border);">
-            <tr style="font-weight: 700; text-transform: uppercase; text-align: left; color: var(--text);">
-              <th style="padding: 10px; width: 18%;">INGREDIENTS</th>
-              <th style="padding: 10px; width: 14%;">BRAND/SUPPLIER</th>
-              <th style="padding: 10px; width: 10%; text-align: center;">BAKER'S %</th>
-              <th style="padding: 10px; width: 10%; text-align: center;">NET WEIGHT</th>
-              <th style="padding: 10px; width: 10%; text-align: center;">COST / GR.</th>
-              <th style="padding: 10px; width: 10%; text-align: center;">COST/BATCH</th>
-              <th style="padding: 10px; width: 12%; text-align: center; background: #ffff99;">TOTAL COST</th>
-              <th style="padding: 10px; width: 10%; text-align: center; background: #ffff99;">COST/GRAM</th>
-            </tr>
-          </thead>
-          <tbody id="costing-ingredients-tbody">
-            <tr>
-              <td colspan="8" style="padding: 20px; text-align: center; color: var(--muted);">No ingredients to display</td>
-            </tr>
-          </tbody>
-        </table>
+          <div class="costing-hero-grid">
+            <div class="costing-hero-form">
+              <div class="sheet-info-box"><label>Product Name</label><input id="costing-product-name" class="sheet-input sheet-input-dark" readonly></div>
+              <div class="sheet-info-box"><label>Formula Name</label><input id="costing-formula-name" class="sheet-input sheet-input-dark" placeholder="Formula name / version"></div>
+              <div class="sheet-info-box"><label>Client</label><input id="costing-client-field" class="sheet-input sheet-input-dark" readonly></div>
+              <div class="sheet-info-box"><label>Price Update</label><input id="costing-price-update" class="sheet-input sheet-input-dark" type="date"></div>
+            </div>
 
-        <!-- TOTALS & CALCULATIONS -->
-        <table style="width: 100%; margin-bottom: 12px; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border);">
-          <tr style="font-weight: 700; background: var(--surface2); border-bottom: 1px solid var(--border);">
-            <td style="padding: 10px; width: 18%;">T O T A L</td>
-            <td style="padding: 10px; width: 14%;"></td>
-            <td style="padding: 10px; width: 10%; text-align: center;" id="costing-total-bakers-pct">0.00</td>
-            <td style="padding: 10px; width: 10%; text-align: center;" id="costing-total-net-weight">0.0000</td>
-            <td style="padding: 10px; width: 10%; text-align: center;"></td>
-            <td style="padding: 10px; width: 10%; text-align: center;"></td>
-            <td style="padding: 10px; width: 12%; text-align: center; background: #ffff99;" id="costing-total-cost">₱0.00</td>
-            <td style="padding: 10px; width: 10%; text-align: center; background: #ffff99;" id="costing-cost-gram">0.000</td>
-          </tr>
-          <tr style="font-weight: 600; background: var(--surface);">
-            <td style="padding: 10px;">LESS:</td>
-            <td colspan="7"></td>
-          </tr>
-          <tr>
-            <td style="padding: 10px;">BAKING LOSS %:</td>
-            <td style="padding: 10px; text-align: center;" id="costing-baking-loss-pct">9.220</td>
-            <td colspan="6"></td>
-          </tr>
-          <tr style="background: #ffff99; font-weight: 700;">
-            <td style="padding: 10px;">BAKED WEIGHT:</td>
-            <td colspan="6"></td>
-            <td style="padding: 10px; text-align: center;" id="costing-baked-weight">128.0000</td>
-          </tr>
-        </table>
+            <div class="costing-hero-stats">
+              <div class="costing-stat-card">
+                <div class="costing-stat-label">Weight (g)</div>
+                <div class="costing-stat-value" id="costing-weight-g">141</div>
+              </div>
+              <div class="costing-stat-card">
+                <div class="costing-stat-label">No. of Pcs</div>
+                <div class="costing-stat-value" id="costing-pcs-display">1</div>
+              </div>
+              <div class="costing-stat-card">
+                <div class="costing-stat-label">Shape</div>
+                <div class="costing-stat-value" id="costing-shape-display">Round</div>
+              </div>
+              <div class="costing-stat-card costing-stat-card-accent">
+                <div class="costing-stat-label">Total DW</div>
+                <div class="costing-stat-value" id="costing-total-dw">141</div>
+              </div>
+            </div>
+          </div>
 
-        <!-- METRICS -->
-        <table style="width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border);">
-          <tr>
-            <td style="padding: 10px; font-weight: 600; width: 30%;">FF: (%)</td>
-            <td style="padding: 10px; text-align: center;" id="costing-ff-pct">0.4255</td>
-            <td style="padding: 10px; font-weight: 600; width: 30%; text-align: right;">NDW:</td>
-            <td style="padding: 10px; text-align: center;" id="costing-ndw">141.0000</td>
-          </tr>
-        </table>
+          <div class="costing-sheet-meta" id="costing-sheet-meta">Create a new costing sheet for this recipe.</div>
+        </div>
+
+        <div class="costing-table-shell" style="margin-bottom: 18px;">
+          <div class="costing-table-head">
+            <div class="costing-table-head-title">Ingredients</div>
+            <div class="costing-table-head-count" id="costing-item-count">0 items</div>
+          </div>
+          <div class="table-wrap costing-table-wrap">
+          <table id="costing-sheet-table" class="costing-sheet-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;width:20%">Ingredient</th>
+                <th>Supplier</th>
+                <th>Baker's %</th>
+                <th>Net Weight</th>
+                <th>Cost / Gr.</th>
+                <th>Cost / Batch</th>
+                <th class="col-tc">Total Cost</th>
+                <th class="col-cg">Cost/Gram</th>
+                <th style="width:36px"></th>
+              </tr>
+            </thead>
+            <tbody id="costing-sheet-rows"></tbody>
+          </table>
+          </div>
+          <button class="costing-add-link" type="button" onclick="addCostingIngredient()">+ Add Ingredient</button>
+        </div>
+
+        <div class="summary-strip costing-summary-strip" style="margin-bottom: 18px;">
+          <div class="sum-item"><div class="sum-label">Total Baker's %</div><div class="sum-val" id="costing-total-bakers-pct">0.000</div></div>
+          <div class="sum-item"><div class="sum-label">Total Net Weight</div><div class="sum-val" id="costing-total-net-weight">0.0000</div></div>
+          <div class="sum-item"><div class="sum-label">Total Cost/Batch</div><div class="sum-val" id="costing-total-batch">0.0000</div></div>
+          <div class="sum-item highlight"><div class="sum-label">Total Cost (₱)</div><div class="sum-val" id="costing-total-cost">0.00</div></div>
+          <div class="sum-item highlight"><div class="sum-label">Avg Cost/Gram</div><div class="sum-val" id="costing-cost-gram">0.000</div></div>
+        </div>
+
+        <div class="footer-section costing-footer-grid" style="margin-bottom: 18px;">
+          <div class="footer-left costing-footer-panel">
+            <div class="footer-panel-title">Baking Adjustments</div>
+            <div class="footer-row"><span class="footer-label">Baking Loss %</span><input class="footer-input" id="costing-baking-loss-pct" type="number" step="0.001" value="9.220" oninput="recalcCostingSheet()"></div>
+            <div class="footer-row"><span class="footer-label">Baking Loss (g)</span><span class="footer-val footer-val-alert" id="costing-baking-loss-g">−13.0000</span></div>
+            <div class="footer-row footer-row-highlight"><span class="footer-label footer-label-strong">Baked Weight</span><span class="footer-val footer-val-large" id="costing-baked-weight">128.0000</span><span class="footer-unit">g</span></div>
+            <div class="footer-row"><span class="footer-label">Baked Cost/g</span><span class="footer-val" id="costing-baked-cost-gram">0.000000</span></div>
+            <div class="footer-row"><span class="footer-label" id="costing-baked-figure-label">Baked 9.219858</span><span class="footer-val" id="costing-baked-figure">0.000000</span></div>
+          </div>
+          <div class="footer-right costing-footer-panel costing-footer-panel-right">
+            <div class="footer-panel-title">Formula Metrics</div>
+            <div class="footer-row"><span class="footer-label">FF: (%)</span><input class="footer-input" id="costing-ff-pct" type="number" step="0.0001" value="0.4255" oninput="recalcCostingSheet()"></div>
+            <div class="footer-row"><span class="footer-label">NDW:</span><input class="footer-input" id="costing-ndw" type="number" value="141.0000" oninput="recalcCostingSheet()"></div>
+            <div class="footer-row"><span class="footer-label">Cost per Piece</span><span class="footer-val footer-val-gold" id="costing-cost-per-piece">—</span></div>
+            <div class="footer-row"><span class="footer-label">Total Batch Cost</span><span class="footer-val footer-val-gold" id="costing-total-batch-copy">₱0.00</span></div>
+            <div class="footer-row"><span class="footer-label">Pieces/Batch</span><input class="footer-input footer-input-small" id="costing-pcs-batch" type="number" value="1" oninput="recalcCostingSheet()"></div>
+          </div>
+        </div>
+
+        <div class="tbl-section">
+          <div class="tbl-title">
+            <span>Saved Costing Sheets</span>
+            <span id="costing-sheet-count" style="color:var(--gold)">0 saved</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th style="text-align:left;width:18%">Saved</th>
+                <th style="text-align:left;width:18%">Formula / Version</th>
+                <th style="text-align:left;width:18%">Code / Order</th>
+                <th style="text-align:left;width:18%">Total Cost</th>
+                <th style="text-align:left;width:28%">Action</th>
+              </tr>
+            </thead>
+            <tbody id="costing-history-tbody">
+              <tr><td colspan="5" class="empty">No costing sheets saved yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+          <button class="btn btn-ghost btn-sm" onclick="openAllCostingSheetsView()">View All Saved Costing Sheets</button>
+        </div>
       </div>
     </div>
   </main>
@@ -731,6 +1318,10 @@ input:focus, select:focus, textarea:focus {
         <label>Code</label>
         <input type="text" id="formula-code" placeholder="e.g., FM-001">
       </div>
+      <div class="form-group">
+        <label>Order Number</label>
+        <input type="text" id="formula-order-number" placeholder="e.g., ORD-24031">
+      </div>
     </div>
     <div class="form-group">
       <label>Client/Brand</label>
@@ -747,19 +1338,28 @@ input:focus, select:focus, textarea:focus {
   </div>
 </div>
 
+<div class="modal-overlay" id="allCostingSheetsModal">
+  <div class="modal modal-wide">
+    <div class="modal-title">💰 Saved Costing Sheets by Recipe</div>
+    <div id="all-costing-sheets-content" style="display: grid; gap: 16px; max-height: 72vh; overflow-y: auto;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('allCostingSheetsModal')">Close</button>
+    </div>
+  </div>
+</div>
+
 <script>
 // ======== STATE ========
 let formulas = [];
 let ingredients = [];
+let costingRows = [];
+let currentCostingRecipeId = null;
+let currentCostingSheetIndex = -1;
 const STORAGE_KEY = 'bakeryos-formulas-v1';
 const API_FORMULAS_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/formulas' : '/api/formulas';
 
 // ======== INIT ========
 function init() {
-  // Clear old localStorage data
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem('foodformula-state-v1');
-  
   loadState();
   updateStats();
   renderAllTabs();
@@ -770,8 +1370,6 @@ function resetAll() {
   if(confirm('Are you sure? This will delete all products and formulas.')) {
     formulas = [];
     ingredients = [];
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem('foodformula-state-v1');
     saveState();
     updateStats();
     renderAllTabs();
@@ -781,29 +1379,48 @@ function resetAll() {
 
 function saveState() {
   const state = formulas;
-  
-  // Save to server
   fetch(API_FORMULAS_URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(state)
+  }).then(res => {
+    if(res.ok) {
+      setSyncStatus('Saved to database', 'ok');
+    } else {
+      setSyncStatus('Database save failed', 'error');
+    }
   }).catch(err => {
     console.warn('Failed to sync to server:', err);
+    setSyncStatus('Database save failed', 'error');
   });
 }
 
 function loadState() {
   fetch(API_FORMULAS_URL)
-    .then(res => res.json())
+    .then(res => {
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    })
     .then(data => {
       formulas = Array.isArray(data) ? data : [];
       updateStats();
       renderAllTabs();
+      setSyncStatus('Synced to database', 'ok');
     })
     .catch(err => {
-      console.warn('Failed to load from server, using empty state:', err);
+      console.warn('Failed to load from server:', err);
       formulas = [];
+      setSyncStatus('Database unavailable', 'error');
+      updateStats();
+      renderAllTabs();
     });
+}
+
+function setSyncStatus(message, tone) {
+  const badge = document.getElementById('db-status');
+  if(!badge) return;
+  badge.textContent = message;
+  badge.className = `sync-badge ${tone || 'pending'}`.trim();
 }
 
 // ======== HELPERS ========
@@ -819,6 +1436,20 @@ function formatDate(date) {
 function formatDateTime(date) {
   if(typeof date === 'string') date = new Date(date);
   return date.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function toNumber(value) {
+  const numericValue = Number(value);
+  return Number.isFinite(numericValue) ? numericValue : 0;
+}
+
+function esc(value) {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
 }
 
 // ======== UI ========
@@ -841,15 +1472,16 @@ function showTab(tabName) {
 function openFormula() {
   document.getElementById('formula-name').value = '';
   document.getElementById('formula-code').value = '';
+  document.getElementById('formula-order-number').value = '';
   document.getElementById('formula-client').value = '';
   document.getElementById('formula-desc').value = '';
-  // Hide code field and description field
+  // Show the code/order fields for recipe-to-order correlation
   const formRow = document.querySelector('#formulaModal .form-row');
-  if(formRow) formRow.style.display = 'none';
+  if(formRow) formRow.style.display = 'flex';
   
-  // Hide description - it's after Client field
+  // Keep the description field visible as well
   const allFormGroups = document.querySelectorAll('#formulaModal .form-group');
-  if(allFormGroups[3]) allFormGroups[3].style.display = 'none'; // Description field
+  if(allFormGroups[3]) allFormGroups[3].style.display = 'block'; // Description field
   
   // Update labels
   document.querySelector('#formulaModal .modal-title').textContent = '📋 Add Recipe';
@@ -873,6 +1505,7 @@ function closeModal(id) {
 function saveFormula() {
   const name = document.getElementById('formula-name').value.trim();
   const code = document.getElementById('formula-code').value.trim();
+  const orderNumber = document.getElementById('formula-order-number').value.trim();
   const client = document.getElementById('formula-client').value.trim();
   const description = document.getElementById('formula-desc').value.trim();
 
@@ -884,6 +1517,7 @@ function saveFormula() {
   const formula = {
     id: genId('FM'),
     code,
+    orderNumber,
     name,
     client: client || '-',
     description,
@@ -902,74 +1536,369 @@ function saveFormula() {
 
 function viewCostingSheet(recipeId) {
   showTab('costing');
-  displayCostingSheet(recipeId);
+  loadCostingSheet(recipeId);
 }
 
-function displayCostingSheet(recipeId) {
+function loadCostingSheet(recipeId) {
   const recipe = formulas.find(f => f.id === recipeId);
   if(!recipe) return;
-  
+
+  currentCostingRecipeId = recipeId;
+  const savedSheets = Array.isArray(recipe.costingHistory) ? recipe.costingHistory : [];
+  currentCostingSheetIndex = savedSheets.length ? savedSheets.length - 1 : -1;
+  const heroWeight = toNumber(recipe.ndw ?? recipe.weight ?? 141);
+  const heroPcs = toNumber(recipe.pcs ?? 1) || 1;
+  const heroShape = recipe.shape || 'Round';
+
   const costingEmpty = document.getElementById('costing-empty');
   const costingContent = document.getElementById('costing-content');
   
   if(costingEmpty && costingContent) {
     costingEmpty.style.display = 'none';
     costingContent.style.display = 'block';
-    
-    // Populate header info
+
     document.getElementById('costing-recipe-name').textContent = recipe.name.toUpperCase();
-    document.getElementById('costing-formula-name').textContent = recipe.name || '-';
-    document.getElementById('costing-client-field').textContent = recipe.client || '-';
-    
-    const today = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
-    document.getElementById('costing-price-update').textContent = today;
-    
-    // Sample ingredients for display (you can modify this based on actual recipe data)
-    const sampleIngredients = [
-      { name: 'Baltimix - STR', supplier: 'CBI', bakersPct: 100.000, netWeight: 60.0000, costGr: 0.1073, costBatch: 6.5693, totalCost: 29.80, costGram: 0.233 },
-      { name: 'Milk Collets', supplier: 'LTH Food suppliers inc.', bakersPct: 10.000, netWeight: 6.0000, costGr: 1.1482, costBatch: 7.0298, totalCost: 0, costGram: 0 }
-    ];
-    
-    // Populate ingredients table
-    const tbody = document.getElementById('costing-ingredients-tbody');
-    if(sampleIngredients.length > 0) {
-      tbody.innerHTML = sampleIngredients.map(ing => `
-        <tr style="border-bottom: 1px solid var(--border);">
-          <td style="padding: 10px;">${ing.name}</td>
-          <td style="padding: 10px;">${ing.supplier}</td>
-          <td style="padding: 10px; text-align: center;">${ing.bakersPct.toFixed(3)}</td>
-          <td style="padding: 10px; text-align: center;">${ing.netWeight.toFixed(4)}</td>
-          <td style="padding: 10px; text-align: center;">${ing.costGr.toFixed(4)}</td>
-          <td style="padding: 10px; text-align: center;">${ing.costBatch.toFixed(4)}</td>
-          <td style="padding: 10px; text-align: center; background: #ffff99;">₱${ing.totalCost.toFixed(2)}</td>
-          <td style="padding: 10px; text-align: center; background: #ffff99;">${ing.costGram.toFixed(3)}</td>
-        </tr>
-      `).join('');
+    document.getElementById('costing-product-name').value = recipe.name || '';
+    document.getElementById('costing-formula-name').value = '';
+    document.getElementById('costing-client-field').value = recipe.client || '';
+    document.getElementById('costing-price-update').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('costing-weight-g').textContent = heroWeight.toFixed(0);
+    document.getElementById('costing-pcs-display').textContent = heroPcs.toFixed(0);
+    document.getElementById('costing-shape-display').textContent = heroShape;
+    document.getElementById('costing-total-dw').textContent = heroWeight.toFixed(0);
+    document.getElementById('costing-ndw').value = heroWeight.toFixed(4);
+    document.getElementById('costing-pcs-batch').value = heroPcs.toFixed(0);
+
+    if(savedSheets.length > 0) {
+      loadCostingSheetSnapshot(recipe, savedSheets[savedSheets.length - 1]);
+    } else {
+      costingRows = [createBlankCostingRow()];
+      document.getElementById('costing-formula-name').value = '';
+      document.getElementById('costing-sheet-meta').textContent = 'New costing sheet ready. Add ingredient rows and calculate the sheet.';
+      document.getElementById('costing-sheet-count').textContent = '0 saved';
+      renderCostingSheetRows();
+      recalcCostingSheet();
+      renderCostingHistory();
     }
-    
-    // Calculate totals
-    const totalBakersPct = sampleIngredients.reduce((sum, ing) => sum + ing.bakersPct, 0);
-    const totalNetWeight = sampleIngredients.reduce((sum, ing) => sum + ing.netWeight, 0);
-    const totalCost = sampleIngredients.reduce((sum, ing) => sum + ing.totalCost, 0);
-    const costGram = totalNetWeight > 0 ? totalCost / totalNetWeight : 0;
-    
-    document.getElementById('costing-total-bakers-pct').textContent = totalBakersPct.toFixed(3);
-    document.getElementById('costing-total-net-weight').textContent = totalNetWeight.toFixed(4);
-    document.getElementById('costing-total-cost').textContent = '₱' + totalCost.toFixed(2);
-    document.getElementById('costing-cost-gram').textContent = costGram.toFixed(3);
-    
-    // Baking calculations
-    const bakingLossPct = 9.220;
-    const bakedWeight = totalNetWeight * (1 - bakingLossPct / 100);
-    document.getElementById('costing-baking-loss-pct').textContent = bakingLossPct.toFixed(3);
-    document.getElementById('costing-baked-weight').textContent = bakedWeight.toFixed(4);
-    
-    // Metrics
-    const ffPct = 0.4255;
-    const ndw = 141.0000;
-    document.getElementById('costing-ff-pct').textContent = ffPct.toFixed(4);
-    document.getElementById('costing-ndw').textContent = ndw.toFixed(4);
   }
+}
+
+function createBlankCostingRow() {
+  return { name: '', supplier: '', bakersPct: 0, netWeight: 0, costPerGram: 0 };
+}
+
+function updateCostingItemCount() {
+  const countLabel = document.getElementById('costing-item-count');
+  if(!countLabel) return;
+  const count = Array.isArray(costingRows) ? costingRows.length : 0;
+  countLabel.textContent = `${count} item${count === 1 ? '' : 's'}`;
+}
+
+function loadCostingSheetSnapshot(recipe, snapshot) {
+  costingRows = Array.isArray(snapshot.ingredients) && snapshot.ingredients.length
+    ? snapshot.ingredients.map(item => ({
+        name: item.name || '',
+        supplier: item.supplier || item.brand || '',
+        bakersPct: toNumber(item.bakers_pct ?? item.bakersPct),
+        netWeight: toNumber(item.net_weight ?? item.netWeight),
+        costPerGram: toNumber(item.cost_gr ?? item.costGr ?? item.cost_gram ?? item.costGram)
+      }))
+    : [createBlankCostingRow()];
+
+  document.getElementById('costing-formula-name').value = snapshot.formulaName || recipe.name || '';
+  document.getElementById('costing-price-update').value = snapshot.priceUpdate || new Date().toISOString().slice(0, 10);
+  document.getElementById('costing-sheet-meta').textContent = `Loaded costing sheet saved ${formatDateTime(snapshot.savedAt || snapshot.priceUpdate)}.`;
+  document.getElementById('costing-sheet-count').textContent = `${(recipe.costingHistory || []).length} saved`;
+  renderCostingSheetRows();
+  recalcCostingSheet();
+  renderCostingHistory();
+}
+
+function newCostingSheet() {
+  if(!currentCostingRecipeId) return;
+  costingRows = [createBlankCostingRow()];
+  currentCostingSheetIndex = -1;
+  document.getElementById('costing-formula-name').value = '';
+  document.getElementById('costing-price-update').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('costing-sheet-meta').textContent = 'New costing sheet ready. Add ingredient rows and calculate the sheet.';
+  renderCostingSheetRows();
+  recalcCostingSheet();
+}
+
+function addCostingIngredient() {
+  costingRows.push(createBlankCostingRow());
+  renderCostingSheetRows();
+  recalcCostingSheet();
+}
+
+function updateCostingIngredient(index, field, value) {
+  if(!costingRows[index]) return;
+  if(field === 'name' || field === 'supplier') {
+    costingRows[index][field] = value;
+  } else {
+    costingRows[index][field] = toNumber(value);
+  }
+  recalcCostingSheet();
+}
+
+function removeCostingIngredient(index) {
+  costingRows.splice(index, 1);
+  if(costingRows.length === 0) costingRows.push(createBlankCostingRow());
+  renderCostingSheetRows();
+  recalcCostingSheet();
+}
+
+function renderCostingSheetRows() {
+  const tbody = document.getElementById('costing-sheet-rows');
+  if(!tbody) return;
+  if(costingRows.length === 0) costingRows.push(createBlankCostingRow());
+  updateCostingItemCount();
+  tbody.innerHTML = costingRows.map((row, index) => {
+    const costBatch = (toNumber(row.netWeight) * toNumber(row.costPerGram));
+    const costGram = toNumber(row.netWeight) > 0 ? costBatch / toNumber(row.netWeight) : 0;
+    return `
+      <tr>
+        <td><input class="cell-input" value="${esc(row.name)}" oninput="updateCostingIngredient(${index},'name',this.value)" placeholder="Ingredient"></td>
+        <td><input class="cell-input" value="${esc(row.supplier)}" oninput="updateCostingIngredient(${index},'supplier',this.value)" placeholder="Supplier"></td>
+        <td><input class="cell-input cell-computed" type="number" step="0.001" value="${toNumber(row.bakersPct).toFixed(3)}" oninput="updateCostingIngredient(${index},'bakersPct',this.value)"></td>
+        <td><input class="cell-input cell-computed" type="number" step="0.0001" value="${toNumber(row.netWeight).toFixed(4)}" oninput="updateCostingIngredient(${index},'netWeight',this.value)"></td>
+        <td><input class="cell-input cell-computed" type="number" step="0.00001" value="${toNumber(row.costPerGram).toFixed(5)}" oninput="updateCostingIngredient(${index},'costPerGram',this.value)"></td>
+        <td class="cell-computed">${costBatch.toFixed(4)}</td>
+        <td class="tc-cell">${costBatch.toFixed(2)}</td>
+        <td class="cg-cell">${costGram.toFixed(3)}</td>
+        <td><button class="del-row-btn" onclick="removeCostingIngredient(${index})">×</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function recalcCostingSheet() {
+  const totalBakersPct = costingRows.reduce((sum, row) => sum + toNumber(row.bakersPct), 0);
+  const totalNetWeight = costingRows.reduce((sum, row) => sum + toNumber(row.netWeight), 0);
+  const totalCostBatch = costingRows.reduce((sum, row) => sum + (toNumber(row.netWeight) * toNumber(row.costPerGram)), 0);
+  const totalCost = totalCostBatch;
+  const costGram = totalNetWeight > 0 ? totalCost / totalNetWeight : 0;
+  const bakingLossPct = toNumber(document.getElementById('costing-baking-loss-pct')?.value);
+  const ndw = toNumber(document.getElementById('costing-ndw')?.value) || 141;
+  const pcsBatch = toNumber(document.getElementById('costing-pcs-batch')?.value) || 1;
+  const recipe = formulas.find(f => f.id === currentCostingRecipeId);
+  const shape = recipe?.shape || 'Round';
+  const bakingLossGrams = -(totalNetWeight * bakingLossPct / 100);
+  const bakedWeight = totalNetWeight + bakingLossGrams;
+  const costPerPiece = pcsBatch > 0 ? totalCost / pcsBatch : 0;
+  const bakedCostGram = bakedWeight > 0 ? totalCost / bakedWeight : 0;
+
+  document.getElementById('costing-total-bakers-pct').textContent = totalBakersPct.toFixed(3);
+  document.getElementById('costing-total-net-weight').textContent = totalNetWeight.toFixed(4);
+  document.getElementById('costing-total-batch').textContent = totalCostBatch.toFixed(4);
+  document.getElementById('costing-total-cost').textContent = totalCost.toFixed(2);
+  document.getElementById('costing-cost-gram').textContent = costGram.toFixed(3);
+  document.getElementById('costing-baking-loss-g').textContent = bakingLossGrams.toFixed(4);
+  document.getElementById('costing-baked-weight').textContent = bakedWeight.toFixed(4);
+  document.getElementById('costing-baked-cost-gram').textContent = bakedCostGram.toFixed(6);
+  document.getElementById('costing-baked-figure-label').textContent = `Baked ${bakingLossPct.toFixed(6)}`;
+  document.getElementById('costing-baked-figure').textContent = bakedCostGram.toFixed(6);
+  document.getElementById('costing-cost-per-piece').textContent = '₱' + costPerPiece.toFixed(4);
+  document.getElementById('costing-total-batch-copy').textContent = '₱' + totalCost.toFixed(4);
+  document.getElementById('costing-weight-g').textContent = ndw.toFixed(0);
+  document.getElementById('costing-pcs-display').textContent = pcsBatch.toFixed(0);
+  document.getElementById('costing-shape-display').textContent = shape;
+  document.getElementById('costing-total-dw').textContent = ndw.toFixed(0);
+  updateCostingItemCount();
+  document.getElementById('costing-sheet-meta').textContent = `${costingRows.length} ingredient rows ready. Total cost updates live as you type.`;
+
+  if(recipe) {
+    recipe._draftCosting = {
+      formulaName: document.getElementById('costing-formula-name').value.trim(),
+      priceUpdate: document.getElementById('costing-price-update').value,
+      ingredients: costingRows.map(row => ({
+        name: row.name,
+        supplier: row.supplier,
+        bakers_pct: toNumber(row.bakersPct),
+        net_weight: toNumber(row.netWeight),
+        cost_gr: toNumber(row.costPerGram),
+        cost_batch: toNumber(row.netWeight) * toNumber(row.costPerGram),
+        total_cost: toNumber(row.netWeight) * toNumber(row.costPerGram),
+        cost_gram: toNumber(row.netWeight) > 0 ? (toNumber(row.netWeight) * toNumber(row.costPerGram)) / toNumber(row.netWeight) : 0
+      })),
+      totals: { totalBakersPct, totalNetWeight, totalCostBatch, totalCost, costGram, ndw, bakingLossPct, bakingLossGrams, bakedWeight, costPerPiece, pcsBatch },
+      orderNumber: recipe.orderNumber || '',
+      code: recipe.code || recipe.id || '',
+      shape
+    };
+  }
+
+  renderCostingSheetRows();
+  renderCostingHistory();
+}
+
+function saveCostingSheet() {
+  const recipe = formulas.find(f => f.id === currentCostingRecipeId);
+  if(!recipe) {
+    alert('Select a recipe first');
+    return;
+  }
+
+  const snapshot = {
+    id: `SHEET-${Date.now().toString(36).toUpperCase()}`,
+    formulaName: document.getElementById('costing-formula-name').value.trim() || `Version ${(recipe.costingHistory?.length || 0) + 1}`,
+    priceUpdate: document.getElementById('costing-price-update').value || new Date().toISOString().slice(0,10),
+    savedAt: new Date().toISOString(),
+    orderNumber: recipe.orderNumber || '',
+    code: recipe.code || recipe.id || '',
+    shape: recipe.shape || 'Round',
+    ingredients: costingRows.map(row => ({
+      name: row.name,
+      supplier: row.supplier,
+      bakers_pct: toNumber(row.bakersPct),
+      net_weight: toNumber(row.netWeight),
+      cost_gr: toNumber(row.costPerGram),
+      cost_batch: toNumber(row.netWeight) * toNumber(row.costPerGram),
+      total_cost: toNumber(row.netWeight) * toNumber(row.costPerGram),
+      cost_gram: toNumber(row.netWeight) > 0 ? (toNumber(row.netWeight) * toNumber(row.costPerGram)) / toNumber(row.netWeight) : 0
+    })),
+    totals: {
+      totalBakersPct: costingRows.reduce((sum, row) => sum + toNumber(row.bakersPct), 0),
+      totalNetWeight: costingRows.reduce((sum, row) => sum + toNumber(row.netWeight), 0),
+      totalCostBatch: costingRows.reduce((sum, row) => sum + (toNumber(row.netWeight) * toNumber(row.costPerGram)), 0),
+      totalCost: costingRows.reduce((sum, row) => sum + (toNumber(row.netWeight) * toNumber(row.costPerGram)), 0),
+      costGram: 0
+    }
+  };
+  snapshot.totals.costGram = snapshot.totals.totalNetWeight > 0 ? snapshot.totals.totalCost / snapshot.totals.totalNetWeight : 0;
+
+  recipe.costingHistory = Array.isArray(recipe.costingHistory) ? recipe.costingHistory : [];
+  recipe.costingHistory.push(snapshot);
+  saveState();
+  currentCostingSheetIndex = recipe.costingHistory.length - 1;
+  setSyncStatus('Saved costing sheet', 'ok');
+  document.getElementById('costing-sheet-count').textContent = `${recipe.costingHistory.length} saved`;
+  renderCostingHistory();
+  alert('Costing sheet saved');
+}
+
+function loadSavedCostingSheet(index) {
+  const recipe = formulas.find(f => f.id === currentCostingRecipeId);
+  if(!recipe || !Array.isArray(recipe.costingHistory) || !recipe.costingHistory[index]) return;
+  currentCostingSheetIndex = index;
+  loadCostingSheetSnapshot(recipe, recipe.costingHistory[index]);
+}
+
+function renderCostingHistory() {
+  const tbody = document.getElementById('costing-history-tbody');
+  if(!tbody) return;
+  const recipe = formulas.find(f => f.id === currentCostingRecipeId);
+  const history = Array.isArray(recipe?.costingHistory) ? recipe.costingHistory : [];
+  document.getElementById('costing-sheet-count').textContent = `${history.length} saved`;
+  if(history.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">No costing sheets saved yet.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = history.slice().reverse().map((sheet, reverseIndex) => {
+    const actualIndex = history.length - 1 - reverseIndex;
+    const savedLabel = formatDateTime(sheet.savedAt || sheet.priceUpdate);
+    const code = sheet.orderNumber || sheet.code || recipe?.orderNumber || recipe?.code || recipe?.id || '—';
+    const totalCost = sheet.totals?.totalCost ?? sheet.totalCost ?? 0;
+    return `
+      <tr>
+        <td>${savedLabel}</td>
+        <td>${sheet.formulaName || 'Formula version'}</td>
+        <td>${code}</td>
+        <td>₱${toNumber(totalCost).toFixed(2)}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="loadSavedCostingSheet(${actualIndex})">Load</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function loadCostingSheetByRecipe(recipeId, index) {
+  const recipe = formulas.find(f => f.id === recipeId);
+  if(!recipe || !Array.isArray(recipe.costingHistory) || !recipe.costingHistory[index]) return;
+  showTab('costing');
+  currentCostingRecipeId = recipeId;
+  currentCostingSheetIndex = index;
+  const sheet = recipe.costingHistory[index];
+  const costingEmpty = document.getElementById('costing-empty');
+  const costingContent = document.getElementById('costing-content');
+  if(costingEmpty && costingContent) {
+    costingEmpty.style.display = 'none';
+    costingContent.style.display = 'block';
+  }
+  document.getElementById('costing-recipe-name').textContent = recipe.name.toUpperCase();
+  document.getElementById('costing-product-name').value = recipe.name || '';
+  document.getElementById('costing-client-field').value = recipe.client || '';
+  document.getElementById('costing-price-update').value = sheet.priceUpdate || new Date().toISOString().slice(0, 10);
+  document.getElementById('costing-ndw').value = toNumber(sheet.totals?.ndw ?? recipe.ndw ?? 141).toFixed(4);
+  document.getElementById('costing-pcs-batch').value = toNumber(sheet.totals?.pcsBatch ?? recipe.pcs ?? 1).toFixed(0);
+  document.getElementById('costing-shape-display').textContent = sheet.shape || recipe.shape || 'Round';
+  loadCostingSheetSnapshot(recipe, sheet);
+}
+
+function openAllCostingSheetsView() {
+  renderAllCostingSheets();
+  openModal('allCostingSheetsModal');
+}
+
+function renderAllCostingSheets() {
+  const container = document.getElementById('all-costing-sheets-content');
+  if(!container) return;
+
+  const recipeGroups = formulas
+    .filter(recipe => Array.isArray(recipe.costingHistory) && recipe.costingHistory.length > 0)
+    .sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+
+  if(recipeGroups.length === 0) {
+    container.innerHTML = '<div class="empty">No saved costing sheets yet.</div>';
+    return;
+  }
+
+  container.innerHTML = recipeGroups.map(recipe => {
+    const rows = recipe.costingHistory.slice().reverse().map((sheet, reverseIndex) => {
+      const actualIndex = recipe.costingHistory.length - 1 - reverseIndex;
+      const savedLabel = formatDateTime(sheet.savedAt || sheet.priceUpdate);
+      const totalCost = toNumber(sheet.totals?.totalCost ?? sheet.totalCost ?? 0);
+      const code = sheet.orderNumber || sheet.code || recipe.orderNumber || recipe.code || recipe.id || '—';
+      return `
+        <tr>
+          <td>${savedLabel}</td>
+          <td>${sheet.formulaName || 'Formula version'}</td>
+          <td>${code}</td>
+          <td>₱${totalCost.toFixed(2)}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="loadCostingSheetByRecipe('${esc(recipe.id)}', ${actualIndex}); closeModal('allCostingSheetsModal');">Load</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    return `
+      <div class="panel" style="border-radius: 12px; overflow: hidden;">
+        <div class="panel-header">
+          <div class="panel-title">${esc(recipe.name || 'Recipe')}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;">${recipe.costingHistory.length} saved</div>
+        </div>
+        <div class="table-wrap">
+          <table class="table" style="margin: 0;">
+            <thead>
+              <tr>
+                <th>Saved</th>
+                <th>Formula / Version</th>
+                <th>Code / Order</th>
+                <th>Total Cost</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function displayCostingSheet(recipeId) {
+  loadCostingSheet(recipeId);
 }
 
 function updateStats() {
