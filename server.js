@@ -19,7 +19,8 @@ const STATE_TABLES = {
   handlers: { table: 'handlers_state', column: 'handlers_json' },
   activity: { table: 'activity_state', column: 'activity_json' },
   notifications: { table: 'notifications_state', column: 'notifications_json' },
-  inventory: { table: 'inventory_state', column: 'materials_json' }
+  inventory: { table: 'inventory_state', column: 'materials_json' },
+  formulas: { table: 'formulas_state', column: 'formulas_json' }
 };
 
 function emptyState() {
@@ -29,7 +30,8 @@ function emptyState() {
     handlers: [],
     activity: [],
     notifications: [],
-    inventory: []
+    inventory: [],
+    formulas: []
   };
 }
 
@@ -80,6 +82,12 @@ async function initDb() {
     CREATE TABLE IF NOT EXISTS inventory_state (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       materials_json TEXT NOT NULL,
+      updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE TABLE IF NOT EXISTS formulas_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      formulas_json TEXT NOT NULL,
       updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
   `);
@@ -162,16 +170,17 @@ async function writeBackupSnapshot(label, payload) {
 }
 
 async function readCombinedState() {
-  const [logs, batches, handlers, activity, notifications, inventory] = await Promise.all([
+  const [logs, batches, handlers, activity, notifications, inventory, formulas] = await Promise.all([
     readStateArray(STATE_TABLES.logs.table, STATE_TABLES.logs.column),
     readStateArray(STATE_TABLES.batches.table, STATE_TABLES.batches.column),
     readStateArray(STATE_TABLES.handlers.table, STATE_TABLES.handlers.column),
     readStateArray(STATE_TABLES.activity.table, STATE_TABLES.activity.column),
     readStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column),
-    readStateArray(STATE_TABLES.inventory.table, STATE_TABLES.inventory.column)
+    readStateArray(STATE_TABLES.inventory.table, STATE_TABLES.inventory.column),
+    readStateArray(STATE_TABLES.formulas.table, STATE_TABLES.formulas.column)
   ]);
 
-  return { logs, batches, handlers, activity, notifications, inventory };
+  return { logs, batches, handlers, activity, notifications, inventory, formulas };
 }
 
 async function writeCombinedState(state) {
@@ -182,7 +191,8 @@ async function writeCombinedState(state) {
     handlers: Array.isArray(state.handlers) ? state.handlers : [],
     activity: Array.isArray(state.activity) ? state.activity : [],
     notifications: Array.isArray(state.notifications) ? state.notifications : [],
-    inventory: Array.isArray(state.inventory) ? state.inventory : currentState.inventory
+    inventory: Array.isArray(state.inventory) ? state.inventory : currentState.inventory,
+    formulas: Array.isArray(state.formulas) ? state.formulas : currentState.formulas
   };
 
   await Promise.all([
@@ -191,7 +201,8 @@ async function writeCombinedState(state) {
     writeStateArray(STATE_TABLES.handlers.table, STATE_TABLES.handlers.column, normalized.handlers),
     writeStateArray(STATE_TABLES.activity.table, STATE_TABLES.activity.column, normalized.activity),
     writeStateArray(STATE_TABLES.notifications.table, STATE_TABLES.notifications.column, normalized.notifications),
-    writeStateArray(STATE_TABLES.inventory.table, STATE_TABLES.inventory.column, normalized.inventory)
+    writeStateArray(STATE_TABLES.inventory.table, STATE_TABLES.inventory.column, normalized.inventory),
+    writeStateArray(STATE_TABLES.formulas.table, STATE_TABLES.formulas.column, normalized.formulas)
   ]);
 
   await db.run(
@@ -253,6 +264,32 @@ app.put('/api/inventory', async (req, res) => {
     return res.json({ ok: true });
   } catch (error) {
     return res.status(500).json({ error: 'Failed to save inventory.' });
+  }
+});
+
+app.get('/api/formulas', async (_req, res) => {
+  try {
+    const row = await db.get('SELECT formulas_json FROM formulas_state WHERE id = 1');
+    if (!row) {
+      return res.json([]);
+    }
+    return res.json(JSON.parse(row.formulas_json || '[]'));
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to read formulas.' });
+  }
+});
+
+app.put('/api/formulas', async (req, res) => {
+  try {
+    const payload = Array.isArray(req.body) ? req.body : [];
+    await db.run(
+      'UPDATE formulas_state SET formulas_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
+      JSON.stringify(payload)
+    );
+    await writeBackupSnapshot('formulas', { formulas: payload });
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: 'Failed to save formulas.' });
   }
 });
 

@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BakeryOS — Food Formula Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f5f1ed;
+  --bg2:       #ede7e1;
+  --surface:   #ffffff;
+  --surface2:  #faf8f6;
+  --border:    #e8ddd3;
+  --border2:   #ddd0c4;
+  --primary:   #d97f3e;
+  --primary-dim: #c97033;
+  --primary-bg: rgba(217,127,62,0.08);
+  --accent:    #e8a045;
+  --accent-dim: #d89035;
+  --accent-bg: rgba(232,160,69,0.1);
+  --success:   #6db584;
+  --success-bg: rgba(109,181,132,0.1);
+  --warn:      #d4a574;
+  --warn-bg:   rgba(212,165,116,0.1);
+  --danger:    #c86b5f;
+  --danger-bg: rgba(200,107,95,0.1);
+  --text:      #3d3d3d;
+  --text2:     #5a5a5a;
+  --muted:     #8a8a8a;
+  --dim:       #b0b0b0;
+  --radius:    8px;
+  --radius-lg: 12px;
+  --shadow:    0 1px 3px rgba(0,0,0,0.08);
+  --shadow-lg: 0 4px 12px rgba(0,0,0,0.12);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ── HEADER ── */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  height: 64px;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: var(--shadow);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.logo-icon {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: var(--accent);
+  display: grid; place-items: center;
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(232,160,69,0.3);
+}
+
+.logo-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.5px;
+}
+
+.logo-name em { color: var(--accent); font-style: normal; font-weight: 400; }
+
+.hdr-actions { display: flex; align-items: center; gap: 12px; }
+
+/* ── LAYOUT ── */
+.app { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 64px); }
+
+/* ── SIDEBAR ── */
+aside {
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 24px 18px;
+  position: sticky;
+  top: 64px;
+  height: calc(100vh - 64px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sb-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.sb-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.15s;
+  text-decoration: none;
+}
+
+.sb-item:hover { background: var(--surface2); color: var(--text); }
+.sb-item.active { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+
+.sb-icon { font-size: 18px; margin-right: 8px; }
+
+.sb-section {
+  margin-top: 12px;
+}
+
+.sb-category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  transition: all 0.15s;
+}
+
+.sb-category:hover { background: var(--surface2); color: var(--text); }
+
+.sb-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── MAIN ── */
+main { 
+  padding: 32px; 
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
+}
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ── PAGE HEADER ── */
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.page-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.page-sub {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 4px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  border: none; cursor: pointer;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 500;
+  transition: all 0.15s;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--accent-dim); box-shadow: var(--shadow-lg); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text2); }
+
+.btn-sm { padding: 6px 14px; font-size: 13px; }
+
+/* ── STAT CARDS ── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.stat-delta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ── PANELS ── */
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.panel-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.panel-body { padding: 16px 20px; }
+
+/* ── TABLES ── */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.table th, .table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.table thead th {
+  color: var(--muted);
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.table tbody tr { transition: all 0.15s; }
+.table tbody tr:hover { background: var(--surface2); }
+.table tbody tr.clickable { cursor: pointer; }
+.table tbody tr.clickable:hover { 
+  background: var(--accent-bg); 
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.table td { color: var(--text2); }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.badge-active { background: var(--success-bg); color: var(--success); }
+.badge-inactive { background: var(--danger-bg); color: var(--danger); }
+.badge-pending { background: var(--warn-bg); color: var(--warn); }
+.badge-muffins { background: var(--primary-bg); color: var(--primary); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(2px);
+  z-index: 200;
+  place-items: center;
+}
+
+.modal-overlay.open { display: grid; }
+
+.modal {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.2s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--text);
+}
+
+.form-group { margin-bottom: 16px; }
+
+label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+
+input, select, textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  margin-top: 24px;
+}
+
+.section-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.full-width-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  box-shadow: var(--shadow);
+  margin-top: 16px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.empty {
+  color: var(--muted);
+  padding: 40px;
+  text-align: center;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">�</div>
+    <div>
+      <div class="logo-name">BakeryOS</div>
+      <div style="font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px;">Formula Management</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <button class="btn btn-primary btn-sm" onclick="openFormula()">+ New Recipe</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside>
+    <div>
+      <div class="sb-label">Navigation</div>
+      <button class="sb-item active" onclick="showTab('overview')">
+        <span>📊 Dashboard</span>
+      </button>
+      <button class="sb-item" onclick="showTab('formulas')">
+        <span>📋 Products</span>
+      </button>
+      <button class="sb-item" onclick="showTab('costing')">
+        <span>💰 Costing</span>
+      </button>
+    </div>
+
+    <div class="sb-section">
+      <div class="sb-label">By Category</div>
+      <div id="sb-categories">
+      </div>
+    </div>
+
+    <div style="margin-top: auto; padding-top: 24px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);">
+      Last updated: <span id="last-updated">Today</span>
+    </div>
+  </aside>
+
+  <main>
+    <!-- OVERVIEW TAB -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Dashboard</div>
+          <div class="page-sub">Overview of all bakery formulas & products</div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Products</div>
+          <div class="stat-value" id="stat-formulas">0</div>
+          <div class="stat-delta">formula sheets</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Categories</div>
+          <div class="stat-value" id="stat-categories">0</div>
+          <div class="stat-delta">product types</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Cost/Batch</div>
+          <div class="stat-value" style="color: var(--primary);" id="stat-avg-cost">₱0</div>
+          <div class="stat-delta">across all products</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Batch Cost</div>
+          <div class="stat-value" style="color: var(--primary);" id="stat-total-cost">₱0</div>
+          <div class="stat-delta">combined</div>
+        </div>
+      </div>
+
+      <div class="panels">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Recent Products</div>
+          </div>
+          <div class="panel-body" style="padding: 0;">
+            <div class="table-wrap">
+              <table class="table" style="margin: 0;">
+                <tbody id="recent-products-tbody">
+                  <tr>
+                    <td colspan="3" class="empty">No products yet. Create your first formula to get started.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">By Category</div>
+          </div>
+          <div class="panel-body">
+            <div id="by-category-content">
+              <div style="padding: 20px; text-align: center; color: var(--muted);">
+                <div style="font-size: 40px; margin-bottom: 8px;">🧁</div>
+                <div style="font-weight: 600; margin-bottom: 4px;">Muffins</div>
+                <div style="font-size: 14px; color: var(--dim);">1 products</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="full-width-panel">
+        <div class="panel-header">
+          <div class="panel-title">All Products</div>
+          <button class="btn btn-ghost btn-sm" onclick="showTab('formulas')">View All →</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Client</th>
+                <th>Total Cost</th>
+                <th>Cost/g</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="all-products-overview-tbody">
+              <tr>
+                <td colspan="8" class="empty">No products yet. Click "+ New Product" to create one.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULAS TAB -->
+    <div id="tab-formulas" class="tab-content">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Recipes</div>
+          <div class="page-sub">All bakery recipes and formulas</div>
+        </div>
+        <button class="btn btn-primary" onclick="openFormula()">+ New Recipe</button>
+      </div>
+
+      <div class="full-width-panel">
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Recipe</th>
+                <th>Status</th>
+                <th>Created</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="all-formulas-tbody">
+              <tr>
+                <td colspan="6" class="empty">No recipes created yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- COSTING TAB -->
+    <div id="tab-costing" class="tab-content">
+      <div id="costing-empty" style="text-align: center; padding: 60px 20px; color: var(--muted);">
+        <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 8px;">Select a Recipe</div>
+        <div>Click on a recipe from the Products list to view its costing sheet.</div>
+      </div>
+      <div id="costing-content" style="display: none; background: var(--bg); padding: 32px;">
+        <!-- HEADER INFO -->
+        <table style="width: 100%; margin-bottom: 24px; font-size: 13px; border-collapse: collapse;">
+          <tr style="background: var(--primary-bg);">
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); width: 20%;"><strong>PRODUCT NAME:</strong></td>
+            <td style="padding: 8px 12px; background: #ffff00; color: #000; font-weight: 700;" id="costing-recipe-name">RECIPE NAME</td>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">WEIGHT</td>
+            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">141</td>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">NO. OF PCS.</td>
+            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">1</td>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">SHAPE</td>
+            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">●</td>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text); text-align: right;">TOTAL DW.</td>
+            <td style="padding: 8px 12px; background: var(--surface); text-align: center;">141</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text);"><strong>FORMULA NAME:</strong></td>
+            <td style="padding: 8px 12px; background: var(--surface);" id="costing-formula-name">-</td>
+            <td colspan="8"></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text);"><strong>CLIENT:</strong></td>
+            <td style="padding: 8px 12px; background: var(--surface);" id="costing-client-field">-</td>
+            <td colspan="8"></td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 12px; font-weight: 600; color: var(--text);"><strong>PRICE UPDATE:</strong></td>
+            <td style="padding: 8px 12px; background: #ffcccc; color: #c00; font-weight: 700;" id="costing-price-update">-</td>
+            <td colspan="8"></td>
+          </tr>
+        </table>
+
+        <!-- INGREDIENTS TABLE -->
+        <table style="width: 100%; margin-bottom: 24px; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border);">
+          <thead style="background: var(--surface2); border-bottom: 2px solid var(--border);">
+            <tr style="font-weight: 700; text-transform: uppercase; text-align: left; color: var(--text);">
+              <th style="padding: 10px; width: 18%;">INGREDIENTS</th>
+              <th style="padding: 10px; width: 14%;">BRAND/SUPPLIER</th>
+              <th style="padding: 10px; width: 10%; text-align: center;">BAKER'S %</th>
+              <th style="padding: 10px; width: 10%; text-align: center;">NET WEIGHT</th>
+              <th style="padding: 10px; width: 10%; text-align: center;">COST / GR.</th>
+              <th style="padding: 10px; width: 10%; text-align: center;">COST/BATCH</th>
+              <th style="padding: 10px; width: 12%; text-align: center; background: #ffff99;">TOTAL COST</th>
+              <th style="padding: 10px; width: 10%; text-align: center; background: #ffff99;">COST/GRAM</th>
+            </tr>
+          </thead>
+          <tbody id="costing-ingredients-tbody">
+            <tr>
+              <td colspan="8" style="padding: 20px; text-align: center; color: var(--muted);">No ingredients to display</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- TOTALS & CALCULATIONS -->
+        <table style="width: 100%; margin-bottom: 12px; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border);">
+          <tr style="font-weight: 700; background: var(--surface2); border-bottom: 1px solid var(--border);">
+            <td style="padding: 10px; width: 18%;">T O T A L</td>
+            <td style="padding: 10px; width: 14%;"></td>
+            <td style="padding: 10px; width: 10%; text-align: center;" id="costing-total-bakers-pct">0.00</td>
+            <td style="padding: 10px; width: 10%; text-align: center;" id="costing-total-net-weight">0.0000</td>
+            <td style="padding: 10px; width: 10%; text-align: center;"></td>
+            <td style="padding: 10px; width: 10%; text-align: center;"></td>
+            <td style="padding: 10px; width: 12%; text-align: center; background: #ffff99;" id="costing-total-cost">₱0.00</td>
+            <td style="padding: 10px; width: 10%; text-align: center; background: #ffff99;" id="costing-cost-gram">0.000</td>
+          </tr>
+          <tr style="font-weight: 600; background: var(--surface);">
+            <td style="padding: 10px;">LESS:</td>
+            <td colspan="7"></td>
+          </tr>
+          <tr>
+            <td style="padding: 10px;">BAKING LOSS %:</td>
+            <td style="padding: 10px; text-align: center;" id="costing-baking-loss-pct">9.220</td>
+            <td colspan="6"></td>
+          </tr>
+          <tr style="background: #ffff99; font-weight: 700;">
+            <td style="padding: 10px;">BAKED WEIGHT:</td>
+            <td colspan="6"></td>
+            <td style="padding: 10px; text-align: center;" id="costing-baked-weight">128.0000</td>
+          </tr>
+        </table>
+
+        <!-- METRICS -->
+        <table style="width: 100%; border-collapse: collapse; font-size: 12px; background: var(--surface); border: 1px solid var(--border);">
+          <tr>
+            <td style="padding: 10px; font-weight: 600; width: 30%;">FF: (%)</td>
+            <td style="padding: 10px; text-align: center;" id="costing-ff-pct">0.4255</td>
+            <td style="padding: 10px; font-weight: 600; width: 30%; text-align: right;">NDW:</td>
+            <td style="padding: 10px; text-align: center;" id="costing-ndw">141.0000</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- NEW FORMULA MODAL -->
+<div class="modal-overlay" id="formulaModal">
+  <div class="modal">
+    <div class="modal-title">� Create New Product</div>
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" id="formula-name" placeholder="e.g., Banana Chocolate Muffin">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Code</label>
+        <input type="text" id="formula-code" placeholder="e.g., FM-001">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Client/Brand</label>
+      <input type="text" id="formula-client" placeholder="e.g., Rev Café">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="formula-desc" placeholder="Product details, notes, instructions..." style="resize: vertical; min-height: 80px;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('formulaModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveFormula()">Create Product</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======== STATE ========
+let formulas = [];
+let ingredients = [];
+const STORAGE_KEY = 'bakeryos-formulas-v1';
+const API_FORMULAS_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/formulas' : '/api/formulas';
+
+// ======== INIT ========
+function init() {
+  // Clear old localStorage data
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem('foodformula-state-v1');
+  
+  loadState();
+  updateStats();
+  renderAllTabs();
+  document.getElementById('last-updated').textContent = new Date().toLocaleDateString();
+}
+
+function resetAll() {
+  if(confirm('Are you sure? This will delete all products and formulas.')) {
+    formulas = [];
+    ingredients = [];
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('foodformula-state-v1');
+    saveState();
+    updateStats();
+    renderAllTabs();
+    alert('Everything has been reset!');
+  }
+}
+
+function saveState() {
+  const state = formulas;
+  
+  // Save to server
+  fetch(API_FORMULAS_URL, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(state)
+  }).catch(err => {
+    console.warn('Failed to sync to server:', err);
+  });
+}
+
+function loadState() {
+  fetch(API_FORMULAS_URL)
+    .then(res => res.json())
+    .then(data => {
+      formulas = Array.isArray(data) ? data : [];
+      updateStats();
+      renderAllTabs();
+    })
+    .catch(err => {
+      console.warn('Failed to load from server, using empty state:', err);
+      formulas = [];
+    });
+}
+
+// ======== HELPERS ========
+function genId(prefix) {
+  return prefix + '-' + Date.now().toString(36).toUpperCase();
+}
+
+function formatDate(date) {
+  if(typeof date === 'string') date = new Date(date);
+  return date.toLocaleDateString('en-US', { year: '2-digit', month: 'short', day: 'numeric' });
+}
+
+function formatDateTime(date) {
+  if(typeof date === 'string') date = new Date(date);
+  return date.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+// ======== UI ========
+function showTab(tabName) {
+  // Hide all tabs
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+  // Show selected tab
+  const tab = document.getElementById('tab-' + tabName);
+  if(tab) tab.classList.add('active');
+  // Update sidebar - find and highlight the button with matching onclick
+  document.querySelectorAll('.sb-item').forEach(item => {
+    if(item.getAttribute('onclick') && item.getAttribute('onclick').includes(`showTab('${tabName}')`)) {
+      item.classList.add('active');
+    } else {
+      item.classList.remove('active');
+    }
+  });
+}
+
+function openFormula() {
+  document.getElementById('formula-name').value = '';
+  document.getElementById('formula-code').value = '';
+  document.getElementById('formula-client').value = '';
+  document.getElementById('formula-desc').value = '';
+  // Hide code field and description field
+  const formRow = document.querySelector('#formulaModal .form-row');
+  if(formRow) formRow.style.display = 'none';
+  
+  // Hide description - it's after Client field
+  const allFormGroups = document.querySelectorAll('#formulaModal .form-group');
+  if(allFormGroups[3]) allFormGroups[3].style.display = 'none'; // Description field
+  
+  // Update labels
+  document.querySelector('#formulaModal .modal-title').textContent = '📋 Add Recipe';
+  const primaryBtn = document.querySelector('#formulaModal .btn-primary');
+  primaryBtn.textContent = 'Add Recipe';
+  
+  // Update first label
+  allFormGroups[0].querySelector('label').textContent = 'Recipe Name';
+  
+  openModal('formulaModal');
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function saveFormula() {
+  const name = document.getElementById('formula-name').value.trim();
+  const code = document.getElementById('formula-code').value.trim();
+  const client = document.getElementById('formula-client').value.trim();
+  const description = document.getElementById('formula-desc').value.trim();
+
+  if(!name || !client) {
+    alert('Please fill in recipe name and client');
+    return;
+  }
+
+  const formula = {
+    id: genId('FM'),
+    code,
+    name,
+    client: client || '-',
+    description,
+    status: 'active',
+    cost: (Math.random() * 1000 + 100).toFixed(2),
+    created: new Date().toISOString()
+  };
+
+  formulas.unshift(formula);
+  saveState();
+  updateStats();
+  renderAllTabs();
+  closeModal('formulaModal');
+  alert('Recipe added successfully!');
+}
+
+function viewCostingSheet(recipeId) {
+  showTab('costing');
+  displayCostingSheet(recipeId);
+}
+
+function displayCostingSheet(recipeId) {
+  const recipe = formulas.find(f => f.id === recipeId);
+  if(!recipe) return;
+  
+  const costingEmpty = document.getElementById('costing-empty');
+  const costingContent = document.getElementById('costing-content');
+  
+  if(costingEmpty && costingContent) {
+    costingEmpty.style.display = 'none';
+    costingContent.style.display = 'block';
+    
+    // Populate header info
+    document.getElementById('costing-recipe-name').textContent = recipe.name.toUpperCase();
+    document.getElementById('costing-formula-name').textContent = recipe.name || '-';
+    document.getElementById('costing-client-field').textContent = recipe.client || '-';
+    
+    const today = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' });
+    document.getElementById('costing-price-update').textContent = today;
+    
+    // Sample ingredients for display (you can modify this based on actual recipe data)
+    const sampleIngredients = [
+      { name: 'Baltimix - STR', supplier: 'CBI', bakersPct: 100.000, netWeight: 60.0000, costGr: 0.1073, costBatch: 6.5693, totalCost: 29.80, costGram: 0.233 },
+      { name: 'Milk Collets', supplier: 'LTH Food suppliers inc.', bakersPct: 10.000, netWeight: 6.0000, costGr: 1.1482, costBatch: 7.0298, totalCost: 0, costGram: 0 }
+    ];
+    
+    // Populate ingredients table
+    const tbody = document.getElementById('costing-ingredients-tbody');
+    if(sampleIngredients.length > 0) {
+      tbody.innerHTML = sampleIngredients.map(ing => `
+        <tr style="border-bottom: 1px solid var(--border);">
+          <td style="padding: 10px;">${ing.name}</td>
+          <td style="padding: 10px;">${ing.supplier}</td>
+          <td style="padding: 10px; text-align: center;">${ing.bakersPct.toFixed(3)}</td>
+          <td style="padding: 10px; text-align: center;">${ing.netWeight.toFixed(4)}</td>
+          <td style="padding: 10px; text-align: center;">${ing.costGr.toFixed(4)}</td>
+          <td style="padding: 10px; text-align: center;">${ing.costBatch.toFixed(4)}</td>
+          <td style="padding: 10px; text-align: center; background: #ffff99;">₱${ing.totalCost.toFixed(2)}</td>
+          <td style="padding: 10px; text-align: center; background: #ffff99;">${ing.costGram.toFixed(3)}</td>
+        </tr>
+      `).join('');
+    }
+    
+    // Calculate totals
+    const totalBakersPct = sampleIngredients.reduce((sum, ing) => sum + ing.bakersPct, 0);
+    const totalNetWeight = sampleIngredients.reduce((sum, ing) => sum + ing.netWeight, 0);
+    const totalCost = sampleIngredients.reduce((sum, ing) => sum + ing.totalCost, 0);
+    const costGram = totalNetWeight > 0 ? totalCost / totalNetWeight : 0;
+    
+    document.getElementById('costing-total-bakers-pct').textContent = totalBakersPct.toFixed(3);
+    document.getElementById('costing-total-net-weight').textContent = totalNetWeight.toFixed(4);
+    document.getElementById('costing-total-cost').textContent = '₱' + totalCost.toFixed(2);
+    document.getElementById('costing-cost-gram').textContent = costGram.toFixed(3);
+    
+    // Baking calculations
+    const bakingLossPct = 9.220;
+    const bakedWeight = totalNetWeight * (1 - bakingLossPct / 100);
+    document.getElementById('costing-baking-loss-pct').textContent = bakingLossPct.toFixed(3);
+    document.getElementById('costing-baked-weight').textContent = bakedWeight.toFixed(4);
+    
+    // Metrics
+    const ffPct = 0.4255;
+    const ndw = 141.0000;
+    document.getElementById('costing-ff-pct').textContent = ffPct.toFixed(4);
+    document.getElementById('costing-ndw').textContent = ndw.toFixed(4);
+  }
+}
+
+function updateStats() {
+  document.getElementById('stat-formulas').textContent = formulas.length;
+  document.getElementById('stat-categories').textContent = '0';
+  
+  const totalCost = formulas.reduce((sum, f) => sum + parseFloat(f.cost || 0), 0);
+  const avgCost = formulas.length > 0 ? (totalCost / formulas.length).toFixed(2) : '0';
+  
+  document.getElementById('stat-avg-cost').textContent = '₱' + avgCost;
+  document.getElementById('stat-total-cost').textContent = '₱' + totalCost.toFixed(2);
+}
+
+function renderAllTabs() {
+  renderOverviewTab();
+  renderFormulasTab();
+}
+
+function renderOverviewTab() {
+  // Recent products
+  const recentTbody = document.getElementById('recent-products-tbody');
+  if(formulas.length === 0) {
+    recentTbody.innerHTML = '<tr><td colspan="3" class="empty">No recipes yet. Create your first recipe to get started.</td></tr>';
+  } else {
+    recentTbody.innerHTML = formulas.slice(0, 3).map(f => `
+      <tr class="clickable" onclick="viewCostingSheet('${f.id}')">
+        <td style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 18px;">📋</span>
+          <div>
+            <div style="font-weight: 500; color: var(--primary);">${f.name}</div>
+            <div style="font-size: 12px; color: var(--muted);">${f.client}</div>
+          </div>
+        </td>
+        <td style="text-align: right; color: var(--primary); font-weight: 600;">₱${f.cost}</td>
+      </tr>
+    `).join('');
+  }
+
+  // All products overview
+  const allTbody = document.getElementById('all-products-overview-tbody');
+  if(formulas.length === 0) {
+    allTbody.innerHTML = '<tr><td colspan="8" class="empty">No recipes yet. Click "+ New Recipe" to create one.</td></tr>';
+  } else {
+    allTbody.innerHTML = formulas.map(f => `
+      <tr class="clickable" onclick="viewCostingSheet('${f.id}')">
+        <td style="font-weight: 500; color: var(--primary);">${f.name}</td>
+        <td>${f.client}</td>
+        <td style="color: var(--primary); font-weight: 600;">₱${f.cost}</td>
+        <td>${(f.cost / 100).toFixed(4)}</td>
+        <td>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); viewCostingSheet('${f.id}')">View Costing</button>
+          <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); alert('Edit coming soon')">Edit</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+}
+
+function renderFormulasTab() {
+  const tbody = document.getElementById('all-formulas-tbody');
+  if(formulas.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">No recipes created yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = formulas.map(f => `
+    <tr class="clickable" onclick="viewCostingSheet('${f.id}')">
+      <td style="font-weight: 500; color: var(--primary);">${f.name}</td>
+      <td><span class="badge badge-active">${f.status}</span></td>
+      <td>${formatDate(f.created)}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation(); viewCostingSheet('${f.id}')">View Costing</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderIngredientsTab() {
+  const tbody = document.getElementById('all-ingredients-tbody');
+  if(ingredients.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="empty">No ingredients in catalog yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = ingredients.map(i => `
+    <tr>
+      <td>${i.name}</td>
+      <td>${i.code}</td>
+      <td>${i.category}</td>
+      <td>${i.unit}</td>
+      <td>${i.stock}</td>
+      <td>${i.reorderLevel}</td>
+      <td><span class="badge badge-active">Available</span></td>
+    </tr>
+  `).join('');
+}
+
+// Initialize on load
+window.addEventListener('DOMContentLoaded', init);
+
+// Close modal when clicking outside
+window.addEventListener('click', (e) => {
+  if(e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+</script>
+
+</body>
+</html>
