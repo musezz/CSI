@@ -186,11 +186,11 @@ async function readCombinedState() {
 async function writeCombinedState(state) {
   const currentState = await readCombinedState();
   const normalized = {
-    logs: Array.isArray(state.logs) ? state.logs : [],
-    batches: Array.isArray(state.batches) ? state.batches : [],
-    handlers: Array.isArray(state.handlers) ? state.handlers : [],
-    activity: Array.isArray(state.activity) ? state.activity : [],
-    notifications: Array.isArray(state.notifications) ? state.notifications : [],
+    logs: Array.isArray(state.logs) ? state.logs : currentState.logs,
+    batches: Array.isArray(state.batches) ? state.batches : currentState.batches,
+    handlers: Array.isArray(state.handlers) ? state.handlers : currentState.handlers,
+    activity: Array.isArray(state.activity) ? state.activity : currentState.activity,
+    notifications: Array.isArray(state.notifications) ? state.notifications : currentState.notifications,
     inventory: Array.isArray(state.inventory) ? state.inventory : currentState.inventory,
     formulas: Array.isArray(state.formulas) ? state.formulas : currentState.formulas
   };
@@ -255,7 +255,11 @@ app.get('/api/inventory', async (_req, res) => {
 
 app.put('/api/inventory', async (req, res) => {
   try {
-    const payload = Array.isArray(req.body) ? req.body : [];
+    const payload = Array.isArray(req.body)
+      ? req.body
+      : Array.isArray(req.body?.inventory)
+        ? req.body.inventory
+        : [];
     await db.run(
       'UPDATE inventory_state SET materials_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
       JSON.stringify(payload)
@@ -281,7 +285,11 @@ app.get('/api/formulas', async (_req, res) => {
 
 app.put('/api/formulas', async (req, res) => {
   try {
-    const payload = Array.isArray(req.body) ? req.body : [];
+    const payload = Array.isArray(req.body)
+      ? req.body
+      : Array.isArray(req.body?.formulas)
+        ? req.body.formulas
+        : [];
     await db.run(
       'UPDATE formulas_state SET formulas_json = ?, updated_at = CURRENT_TIMESTAMP WHERE id = 1',
       JSON.stringify(payload)

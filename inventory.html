@@ -902,6 +902,7 @@ tbody tr:hover td { background: var(--surface2); }
   let editTargetId = null;
   let deleteTargetId = null;
   const STORAGE_KEY = 'matrixdb-inventory-state-v1';
+  const API_INVENTORY_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/inventory' : '/api/inventory';
   const API_STATE_URL = window.location.protocol === 'file:' ? 'http://localhost:3000/api/state' : '/api/state';
  
   // ══════════ TAXONOMY ══════════
@@ -1238,9 +1239,16 @@ tbody tr:hover td { background: var(--surface2); }
 
   async function loadInventory() {
     try {
-      const response = await fetch(API_STATE_URL);
+      const response = await fetch(API_INVENTORY_URL);
       if(response.ok) {
         const payload = await response.json();
+        materials = extractInventory(payload).map(normalizeMaterial).filter(Boolean);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
+        return;
+      }
+      const fallbackResponse = await fetch(API_STATE_URL);
+      if(fallbackResponse.ok) {
+        const payload = await fallbackResponse.json();
         materials = extractInventory(payload).map(normalizeMaterial).filter(Boolean);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
         return;
@@ -1275,12 +1283,21 @@ tbody tr:hover td { background: var(--surface2); }
   async function saveInventory() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(materials));
     try {
-      const response = await fetch(API_STATE_URL, {
+      const response = await fetch(API_INVENTORY_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(materials)
+      });
+      if(response.ok) {
+        return true;
+      }
+
+      const fallbackResponse = await fetch(API_STATE_URL, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ inventory: materials })
       });
-      return response.ok;
+      return fallbackResponse.ok;
     } catch(_error) {
       return false;
     }
