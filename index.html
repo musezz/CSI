@@ -1308,13 +1308,15 @@ async function saveState() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(state)
     });
-    if(response.ok) {
-      setSyncStatus('Saved to database', 'ok');
-    } else {
-      setSyncStatus('Database save failed', 'error');
+    if(!response.ok) {
+      const errorText = await response.text().catch(() => '');
+      throw new Error(errorText || `HTTP ${response.status}`);
     }
+    setSyncStatus('Saved to database', 'ok');
+    return true;
   } catch(_e) {
     setSyncStatus('Database save failed', 'error');
+    return false;
   }
 }
 

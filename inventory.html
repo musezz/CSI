@@ -1289,16 +1289,16 @@ tbody tr:hover td { background: var(--surface2); }
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(materials)
       });
-      if(response.ok) {
-        setSyncStatus('Saved to database', 'ok');
-        return true;
+      if(!response.ok) {
+        const errorText = await response.text().catch(() => '');
+        throw new Error(errorText || `HTTP ${response.status}`);
       }
+      setSyncStatus('Saved to database', 'ok');
+      return true;
     } catch(_error) {
       setSyncStatus('Database save failed', 'error');
       return false;
     }
-    setSyncStatus('Database save failed', 'error');
-    return false;
   }
 
   function setSyncStatus(message, tone) {
