@@ -3,70 +3,896 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Food Costing</title>
+<title>Food Costing Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500;700&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    color-scheme: dark;
-    --bg: #0e0b08;
-    --surface: #17120f;
-    --surface2: #201914;
-    --border: rgba(255, 198, 77, 0.18);
-    --accent: #f7c24d;
-    --text: #f5e7c7;
-    --muted: rgba(245,231,199,0.68);
+    color-scheme: light;
+    --bg: #f3efe4;
+    --paper: #fffaf1;
+    --paper-2: #f8f1e3;
+    --ink: #22382e;
+    --muted: #6d776f;
+    --line: rgba(57, 92, 71, 0.18);
+    --accent: #d89c2c;
+    --accent-2: #31533f;
+    --good: #2f7a56;
+    --shadow: 0 18px 50px rgba(40, 54, 46, 0.14);
   }
   * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
   body {
     margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
     background:
-      radial-gradient(circle at top, rgba(247,194,77,0.16), transparent 30%),
-      linear-gradient(180deg, #120d0a 0%, #0d0907 100%);
-    color: var(--text);
-    font-family: Arial, sans-serif;
+      radial-gradient(circle at top left, rgba(216,156,44,0.16), transparent 28%),
+      radial-gradient(circle at top right, rgba(49,83,63,0.12), transparent 24%),
+      linear-gradient(180deg, #f7f2e8 0%, #efe8d8 100%);
+    color: var(--ink);
+    font-family: 'DM Sans', system-ui, sans-serif;
   }
-  .card {
-    width: min(760px, calc(100vw - 32px));
-    background: linear-gradient(180deg, var(--surface), var(--surface2));
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 32px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  .wrap {
+    width: min(1360px, calc(100vw - 24px));
+    margin: 14px auto 24px;
   }
-  h1 {
-    margin: 0 0 8px;
-    font-size: 34px;
-    line-height: 1.1;
-    color: var(--accent);
-    font-family: Georgia, serif;
-    letter-spacing: 0.4px;
+  .sheet {
+    background: linear-gradient(180deg, var(--paper) 0%, #f6efe2 100%);
+    border: 1px solid rgba(49, 83, 63, 0.14);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
   }
-  p {
-    margin: 0 0 24px;
-    color: var(--muted);
-    max-width: 56ch;
+  .hero {
+    background: linear-gradient(180deg, #2b5137 0%, #2a4b33 100%);
+    color: #f7f0d8;
+    padding: 26px 28px 30px;
   }
-  a {
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 3.4vw, 46px);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .brand p {
+    margin: 0;
+    color: rgba(247, 240, 216, 0.72);
+    max-width: 72ch;
+    font-size: 14px;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: 0;
+    border-radius: 14px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 44px;
-    padding: 0 18px;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #f2c156 0%, #d89c2c 100%);
+    color: #2a2011;
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f7f0d8;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.9fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  .fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(247, 240, 216, 0.72);
+    font-family: 'DM Mono', monospace;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    min-height: 46px;
+    padding: 0 14px;
+    background: rgba(255,255,255,0.08);
+    color: #fff9e7;
+    outline: none;
+    font: inherit;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+  }
+  .field textarea {
+    min-height: 96px;
+    padding: 12px 14px;
+    resize: vertical;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder,
+  .field select { color: rgba(247, 240, 216, 0.6); }
+  .hero-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .hero-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    padding: 16px;
+    min-height: 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hero-card .kicker {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(247,240,216,0.66);
+    font-family: 'DM Mono', monospace;
+  }
+  .hero-card .value {
+    font-size: clamp(22px, 2.1vw, 34px);
+    font-family: 'Syne', sans-serif;
+    color: #ffd16b;
+    line-height: 1;
+  }
+  .section-bar {
+    background: linear-gradient(180deg, #f4f3eb 0%, #ece9de 100%);
+    border-top: 1px solid rgba(49,83,63,0.12);
+    border-bottom: 1px solid rgba(49,83,63,0.12);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #24382d;
+    font-size: 13px;
+  }
+  .section-bar span:last-child {
+    letter-spacing: 0.08em;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1180px;
+  }
+  thead th {
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    color: #f4e6c1;
+    background: #32503c;
+    padding: 15px 14px;
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  tbody td {
+    background: rgba(255,255,255,0.68);
+    border-bottom: 1px solid var(--line);
+    border-right: 1px solid rgba(49, 83, 63, 0.07);
+    padding: 12px 10px;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) td { background: rgba(248,242,230,0.92); }
+  tbody tr:hover td { background: rgba(255, 248, 223, 0.95); }
+  .cell-input {
+    width: 100%;
+    border: 1px solid rgba(49,83,63,0.16);
+    background: #fffdf8;
     border-radius: 10px;
-    background: var(--accent);
-    color: #241a0d;
-    text-decoration: none;
+    min-height: 40px;
+    padding: 0 10px;
+    font: inherit;
+    color: var(--ink);
+    outline: none;
+  }
+  .cell-input.small {
+    width: 100px;
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+  }
+  .cell-input.right { text-align: right; font-family: 'DM Mono', monospace; }
+  .readonly {
+    font-family: 'DM Mono', monospace;
     font-weight: 700;
+    color: var(--accent-2);
+  }
+  .remove-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    border: 1px solid rgba(160, 78, 58, 0.18);
+    background: rgba(255,255,255,0.9);
+    color: #a14e3a;
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .add-row {
+    border: 0;
+    background: transparent;
+    color: #4f6a55;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 16px 18px;
+    cursor: pointer;
+    text-transform: uppercase;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .summary-card {
+    padding: 18px 20px 16px;
+    border-right: 1px solid var(--line);
+    background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(247,242,231,0.84));
+  }
+  .summary-card:last-child { border-right: 0; }
+  .summary-card .label {
+    color: #7d877c;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+  }
+  .summary-card .amount {
+    margin-top: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(24px, 2.4vw, 36px);
+    line-height: 1;
+    color: #21362b;
+  }
+  .summary-card.highlight {
+    background: linear-gradient(180deg, rgba(255, 248, 228, 0.92), rgba(247, 235, 202, 0.92));
+  }
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .panel {
+    padding: 22px 20px 20px;
+    background: rgba(255,255,255,0.52);
+  }
+  .panel + .panel { border-left: 1px solid var(--line); }
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    font-size: 13px;
+    color: #304638;
+    margin: 0 0 16px;
+  }
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .metric-list {
+    display: grid;
+    gap: 12px;
+  }
+  .metric-row {
+    display: grid;
+    grid-template-columns: 130px 1fr auto;
+    align-items: center;
+    gap: 12px;
+  }
+  .metric-row label {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    color: #58655d;
+  }
+  .metric-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    color: var(--accent-2);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px 20px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .footer a {
+    color: var(--accent-2);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  @media (max-width: 1100px) {
+    .hero-grid, .bottom-grid { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .summary-card:nth-child(2n) { border-right: 0; }
+  }
+  @media (max-width: 720px) {
+    .wrap { width: min(100vw - 12px, 100vw); margin: 6px auto 16px; }
+    .hero { padding: 20px 16px 22px; }
+    .fields-grid, .hero-cards, .mini-grid, .summary-grid { grid-template-columns: 1fr; }
+    .summary-card { border-right: 0; border-bottom: 1px solid var(--line); }
+    .metric-row { grid-template-columns: 1fr; }
+  }
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    z-index: 200;
+    place-items: center;
+  }
+  .modal-overlay.open { display: grid; }
+  .modal-dialog {
+    background: var(--paper);
+    border: 1px solid rgba(49,83,63,0.14);
+    border-radius: 20px;
+    padding: 24px;
+    width: min(480px, 90vw);
+    box-shadow: 0 20px 60px rgba(40,54,46,0.2);
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 16px;
+  }
+  .modal-text {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .save-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .save-form input {
+    width: 100%;
+    border: 1px solid rgba(49,83,63,0.16);
+    background: #f6efe2;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+  }
+  .save-form input:focus {
+    border-color: var(--accent);
+    background: #fffdf8;
+  }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    justify-content: flex-end;
+  }
+  .modal-actions button {
+    border: 0;
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .modal-actions .btn-cancel {
+    background: rgba(49,83,63,0.06);
+    color: var(--ink);
+  }
+  .modal-actions .btn-confirm {
+    background: var(--accent);
+    color: #2a2011;
   }
 </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Food Costing</h1>
-    <p>The Food Costing section is ready to be connected back into the app. For now, this page keeps the new sidebar button functional.</p>
-    <a href="index.html">Back to Index</a>
+  <div class="wrap">
+    <div class="sheet">
+      <section class="hero">
+        <div class="hero-top">
+          <div class="brand">
+            <h1>Food Costing Sheet</h1>
+            <p>Enter your ingredients, weights, and supplier costs. Totals update live so the costing sheet can be used as an input draft before saving or printing.</p>
+          </div>
+          <div class="hero-actions">
+            <button class="btn btn-primary" type="button" id="save-btn">💾 Save Sheet</button>
+            <button class="btn btn-ghost" type="button" id="reset-btn">Reset Draft</button>
+            <a class="btn btn-primary" href="index.html">Back to Index</a>
+          </div>
+        </div>
+
+        <div class="hero-grid">
+          <div class="fields-grid">
+            <div class="field">
+              <label for="product-name">Product Name</label>
+              <input id="product-name" type="text" value="STREUSEL-STR">
+            </div>
+            <div class="field">
+              <label for="formula-name">Formula Name</label>
+              <input id="formula-name" type="text" value="CSI">
+            </div>
+            <div class="field">
+              <label for="client-name">Client Name</label>
+              <input id="client-name" type="text" value="REV CAFE">
+            </div>
+            <div class="field">
+              <label for="price-update">Price Update</label>
+              <input id="price-update" type="date">
+            </div>
+          </div>
+          <div class="hero-cards">
+            <div class="hero-card">
+              <div class="kicker">Ind. Sw.</div>
+              <div class="value" id="ind-sw-display">5</div>
+            </div>
+            <div class="hero-card">
+              <div class="kicker">No. of Pcs.</div>
+              <div class="value" id="pcs-display">1</div>
+            </div>
+            <div class="hero-card">
+              <div class="kicker">Shape</div>
+              <div class="value" id="shape-display">-</div>
+            </div>
+            <div class="hero-card">
+              <div class="kicker">Total DW.</div>
+              <div class="value" id="total-dw-display">0.0000</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-bar">
+        <span>Ingredients</span>
+        <span id="ingredient-count">0 items</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 220px">Ingredients</th>
+              <th style="width: 180px">Brand / Supplier</th>
+              <th style="width: 120px">Baker's %</th>
+              <th style="width: 120px">Net Weight</th>
+              <th style="width: 120px">Cost / Gr.</th>
+              <th style="width: 120px">Cost / Batch</th>
+              <th style="width: 110px">Total Cost</th>
+              <th style="width: 110px">Cost / Gram</th>
+              <th style="width: 60px"></th>
+            </tr>
+          </thead>
+          <tbody id="ingredient-body"></tbody>
+        </table>
+        <button class="add-row" type="button" id="add-ingredient">+ Add Ingredient</button>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary-card">
+          <div class="label">Total Baker's %</div>
+          <div class="amount" id="total-bakers-display">0.00</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Total Net Weight</div>
+          <div class="amount" id="net-weight-display">0.0000</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Cost / Batch</div>
+          <div class="amount" id="cost-batch-display">0.0000</div>
+        </div>
+        <div class="summary-card highlight">
+          <div class="label">Total Cost (₱)</div>
+          <div class="amount" id="total-cost-display">₱0.00</div>
+        </div>
+        <div class="summary-card">
+          <div class="label">Avg Cost / Gram</div>
+          <div class="amount" id="avg-cost-display">0.0000</div>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <section class="panel">
+          <div class="panel-title">Baking Adjustments</div>
+          <div class="mini-grid">
+            <div class="field">
+              <label for="baking-loss-pct">Baking Loss %</label>
+              <input id="baking-loss-pct" type="number" step="0.01" min="0" value="5.26">
+            </div>
+            <div class="field">
+              <label>Baking Loss (g)</label>
+              <input id="baking-loss-g" type="text" readonly>
+            </div>
+            <div class="field">
+              <label>Baked Weight</label>
+              <input id="baked-weight" type="text" readonly>
+            </div>
+            <div class="field">
+              <label>Baked Cost/Batch</label>
+              <input id="baked-cost-batch" type="text" readonly>
+            </div>
+            <div class="field">
+              <label>Baked Cost/G</label>
+              <input id="baked-cost-g" type="text" readonly>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">Formula Metrics</div>
+          <div class="metric-list">
+            <div class="metric-row">
+              <label for="ff-display-input">FF: (%)</label>
+              <input id="ff-display-input" class="cell-input right" type="text" readonly>
+              <div class="metric-value">%</div>
+            </div>
+            <div class="metric-row">
+              <label>NDW</label>
+              <div class="metric-value" id="ndw-display">0.0000</div>
+              <div></div>
+            </div>
+            <div class="metric-row">
+              <label for="ind-sw">Ind. Sw.</label>
+              <input id="ind-sw" class="cell-input small" type="number" step="1" min="0" value="5">
+              <div></div>
+            </div>
+            <div class="metric-row">
+              <label for="pcs-batch">Pcs / Batch</label>
+              <input id="pcs-batch" class="cell-input small" type="number" step="1" min="1" value="1">
+              <div></div>
+            </div>
+            <div class="metric-row">
+              <label>Cost / Piece</label>
+              <div class="metric-value" id="cost-piece-display">₱0.0000</div>
+              <div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="footer">
+        <div>Drafts save locally in your browser so you can reopen the sheet and continue inputting.</div>
+        <a href="index.html">Return to dashboard</a>
+      </div>
+    </div>
   </div>
+
+  <div class="modal-overlay" id="saveModal">
+    <div class="modal-dialog">
+      <h2 class="modal-title">Save Costing Sheet</h2>
+      <p class="modal-text">Give your costing sheet a name so you can find it later in your saved sheets.</p>
+      <form class="save-form" onsubmit="handleSave(event)">
+        <input type="text" id="save-name" placeholder="e.g., STREUSEL-STR (Revision 2)" required autofocus>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" onclick="closeSaveModal()">Cancel</button>
+          <button type="submit" class="btn-confirm">Save Sheet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'food-costing-sheet-v1';
+
+    function defaultSheet() {
+      return {
+        productName: 'STREUSEL-STR',
+        formulaName: 'CSI',
+        clientName: 'REV CAFE',
+        priceUpdate: '2026-03-31',
+        indSw: 5,
+        pcsBatch: 1,
+        shape: '',
+        bakingLossPct: 5.26,
+        ingredients: [
+          { ingredient: 'Bread Flour', supplier: 'San Miguel Mills', bakerPct: 100, netWeight: 1.9916, costPerGram: 0.0360 },
+          { ingredient: 'Unsalted Butter', supplier: 'Oleo', bakerPct: 40, netWeight: 0.7966, costPerGram: 0.2000 },
+          { ingredient: 'Golden Brown Sugar', supplier: 'Peotraco Food Inc.', bakerPct: 125, netWeight: 2.4895, costPerGram: 0.0760 }
+        ]
+      };
+    }
+
+    function loadSheet() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultSheet();
+        const parsed = JSON.parse(raw);
+        const defaults = defaultSheet();
+        return {
+          ...defaults,
+          ...parsed,
+          ingredients: Array.isArray(parsed.ingredients) && parsed.ingredients.length ? parsed.ingredients : defaults.ingredients
+        };
+      } catch (_error) {
+        return defaultSheet();
+      }
+    }
+
+    const state = loadSheet();
+    const refs = {
+      productName: document.getElementById('product-name'),
+      formulaName: document.getElementById('formula-name'),
+      clientName: document.getElementById('client-name'),
+      priceUpdate: document.getElementById('price-update'),
+      indSw: document.getElementById('ind-sw'),
+      pcsBatch: document.getElementById('pcs-batch'),
+      bakingLossPct: document.getElementById('baking-loss-pct'),
+      body: document.getElementById('ingredient-body'),
+      ingredientCount: document.getElementById('ingredient-count'),
+      totalBakers: document.getElementById('total-bakers-display'),
+      netWeight: document.getElementById('net-weight-display'),
+      costBatch: document.getElementById('cost-batch-display'),
+      totalCost: document.getElementById('total-cost-display'),
+      avgCost: document.getElementById('avg-cost-display'),
+      indSwDisplay: document.getElementById('ind-sw-display'),
+      pcsDisplay: document.getElementById('pcs-display'),
+      shapeDisplay: document.getElementById('shape-display'),
+      totalDwDisplay: document.getElementById('total-dw-display'),
+      lossG: document.getElementById('baking-loss-g'),
+      bakedWeight: document.getElementById('baked-weight'),
+      bakedCostBatch: document.getElementById('baked-cost-batch'),
+      bakedCostG: document.getElementById('baked-cost-g'),
+      ff: document.getElementById('ff-display-input'),
+      ndw: document.getElementById('ndw-display'),
+      costPiece: document.getElementById('cost-piece-display')
+    };
+
+    function toNumber(value) {
+      const number = parseFloat(value);
+      return Number.isFinite(number) ? number : 0;
+    }
+
+    function formatDecimal(value, digits = 4) {
+      return toNumber(value).toFixed(digits);
+    }
+
+    function formatPeso(value, digits = 4) {
+      return `₱${formatDecimal(value, digits)}`;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    function saveSheet() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function syncMetaInputs() {
+      refs.productName.value = state.productName;
+      refs.formulaName.value = state.formulaName;
+      refs.clientName.value = state.clientName;
+      refs.priceUpdate.value = state.priceUpdate;
+      refs.indSw.value = state.indSw;
+      refs.pcsBatch.value = state.pcsBatch;
+      refs.bakingLossPct.value = state.bakingLossPct;
+    }
+
+    function renderRows() {
+      refs.body.innerHTML = state.ingredients.map((row, index) => `
+        <tr>
+          <td><input class="cell-input" data-field="ingredient" data-index="${index}" value="${escapeHtml(row.ingredient)}" placeholder="Ingredient"></td>
+          <td><input class="cell-input" data-field="supplier" data-index="${index}" value="${escapeHtml(row.supplier)}" placeholder="Supplier"></td>
+          <td><input class="cell-input small right" data-field="bakerPct" data-index="${index}" type="number" step="0.0001" value="${row.bakerPct ?? 0}"></td>
+          <td><input class="cell-input small right" data-field="netWeight" data-index="${index}" type="number" step="0.0001" value="${row.netWeight ?? 0}"></td>
+          <td><input class="cell-input small right" data-field="costPerGram" data-index="${index}" type="number" step="0.0001" value="${row.costPerGram ?? 0}"></td>
+          <td class="readonly right">${formatDecimal(toNumber(row.netWeight) * toNumber(row.costPerGram))}</td>
+          <td class="readonly right">${formatDecimal(toNumber(row.netWeight) * toNumber(row.costPerGram))}</td>
+          <td class="readonly right">${formatDecimal(toNumber(row.costPerGram))}</td>
+          <td><button class="remove-btn" type="button" data-remove="${index}" aria-label="Remove ingredient">×</button></td>
+        </tr>
+      `).join('');
+      refs.ingredientCount.textContent = `${state.ingredients.length} item${state.ingredients.length === 1 ? '' : 's'}`;
+    }
+
+    function calculate() {
+      const totalBakers = state.ingredients.reduce((sum, row) => sum + toNumber(row.bakerPct), 0);
+      const totalNetWeight = state.ingredients.reduce((sum, row) => sum + toNumber(row.netWeight), 0);
+      const totalCost = state.ingredients.reduce((sum, row) => sum + (toNumber(row.netWeight) * toNumber(row.costPerGram)), 0);
+      const avgCost = totalNetWeight > 0 ? totalCost / totalNetWeight : 0;
+      const lossPct = toNumber(state.bakingLossPct);
+      const lossAmount = totalNetWeight * (lossPct / 100);
+      const bakedWeight = Math.max(totalNetWeight - lossAmount, 0);
+      const bakedCostG = bakedWeight > 0 ? totalCost / bakedWeight : 0;
+      const ff = totalBakers > 0 ? (100 / totalBakers) * 100 : 0;
+      const costPiece = toNumber(state.pcsBatch) > 0 ? totalCost / toNumber(state.pcsBatch) : 0;
+
+      refs.totalBakers.textContent = formatDecimal(totalBakers, 2);
+      refs.netWeight.textContent = formatDecimal(totalNetWeight, 4);
+      refs.costBatch.textContent = formatDecimal(totalCost, 4);
+      refs.totalCost.textContent = formatPeso(totalCost, 2);
+      refs.avgCost.textContent = formatDecimal(avgCost, 4);
+      refs.totalDwDisplay.textContent = formatDecimal(totalNetWeight, 4);
+      refs.lossG.value = formatDecimal(-lossAmount, 4);
+      refs.bakedWeight.value = formatDecimal(bakedWeight, 4);
+      refs.bakedCostBatch.value = formatPeso(totalCost, 4);
+      refs.bakedCostG.value = `${formatPeso(bakedCostG, 6)}/g`;
+      refs.ff.value = formatDecimal(ff, 4);
+      refs.ndw.textContent = formatDecimal(totalNetWeight, 4);
+      refs.costPiece.textContent = formatPeso(costPiece, 4);
+      refs.indSwDisplay.textContent = String(toNumber(state.indSw));
+      refs.pcsDisplay.textContent = String(toNumber(state.pcsBatch));
+      refs.shapeDisplay.textContent = state.shape || '-';
+    }
+
+    function render() {
+      syncMetaInputs();
+      renderRows();
+      calculate();
+      saveSheet();
+    }
+
+    function updateIngredient(index, field, value) {
+      const row = state.ingredients[index];
+      if (!row) return;
+      row[field] = field === 'ingredient' || field === 'supplier' ? value : toNumber(value);
+      render();
+    }
+
+    function addIngredient() {
+      state.ingredients.push({ ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
+      render();
+    }
+
+    function removeIngredient(index) {
+      state.ingredients.splice(index, 1);
+      if (!state.ingredients.length) {
+        state.ingredients.push({ ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
+      }
+      render();
+    }
+
+    refs.body.addEventListener('input', (event) => {
+      const target = event.target;
+      const index = Number(target.dataset.index);
+      const field = target.dataset.field;
+      if (Number.isFinite(index) && field) {
+        updateIngredient(index, field, target.value);
+      }
+    });
+
+    refs.body.addEventListener('click', (event) => {
+      const removeIndex = event.target.dataset.remove;
+      if (removeIndex !== undefined) {
+        removeIngredient(Number(removeIndex));
+      }
+    });
+
+    document.getElementById('add-ingredient').addEventListener('click', addIngredient);
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY);
+      Object.assign(state, defaultSheet());
+      render();
+    });
+
+    [
+      ['productName', refs.productName],
+      ['formulaName', refs.formulaName],
+      ['clientName', refs.clientName],
+      ['priceUpdate', refs.priceUpdate],
+      ['indSw', refs.indSw],
+      ['pcsBatch', refs.pcsBatch],
+      ['bakingLossPct', refs.bakingLossPct]
+    ].forEach(([key, input]) => {
+      input.addEventListener('input', () => {
+        state[key] = input.type === 'number' ? toNumber(input.value) : input.value;
+        render();
+      });
+    });
+
+    const ARCHIVE_KEY = 'food-costing-archive';
+
+    function openSaveModal() {
+      document.getElementById('saveModal').classList.add('open');
+      document.getElementById('save-name').value = state.productName || '';
+      document.getElementById('save-name').focus();
+    }
+
+    function closeSaveModal() {
+      document.getElementById('saveModal').classList.remove('open');
+    }
+
+    function handleSave(event) {
+      event.preventDefault();
+      const name = document.getElementById('save-name').value.trim();
+      if (!name) return;
+
+      const archive = (() => {
+        try {
+          const raw = localStorage.getItem(ARCHIVE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (_error) {
+          return [];
+        }
+      })();
+
+      const totalCost = state.ingredients.reduce((sum, row) => sum + (toNumber(row.netWeight) * toNumber(row.costPerGram)), 0);
+
+      const savedSheet = {
+        id: 'sheet-' + Date.now().toString(36).toUpperCase(),
+        productName: name,
+        formulaName: state.formulaName || '',
+        clientName: state.clientName || '',
+        ingredientCount: state.ingredients.length,
+        totalCost,
+        savedAt: new Date().toISOString(),
+        data: { ...state }
+      };
+
+      archive.push(savedSheet);
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      closeSaveModal();
+      alert(`Sheet "${name}" saved successfully! View it in Saved Costing Sheets.`);
+    }
+
+    document.getElementById('save-btn').addEventListener('click', openSaveModal);
+    document.getElementById('saveModal').addEventListener('click', (e) => {
+      if (e.target.id === 'saveModal') closeSaveModal();
+    });
+
+    render();
+  </script>
 </body>
 </html>

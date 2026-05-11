@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saved Costing Sheets</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500;700&family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f3efe4;
+    --paper: #fffaf1;
+    --paper-2: #f8f1e3;
+    --ink: #22382e;
+    --muted: #6d776f;
+    --line: rgba(57, 92, 71, 0.18);
+    --accent: #d89c2c;
+    --accent-2: #31533f;
+    --good: #2f7a56;
+    --shadow: 0 18px 50px rgba(40, 54, 46, 0.14);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at top left, rgba(216,156,44,0.16), transparent 28%),
+      radial-gradient(circle at top right, rgba(49,83,63,0.12), transparent 24%),
+      linear-gradient(180deg, #f7f2e8 0%, #efe8d8 100%);
+    color: var(--ink);
+    font-family: 'DM Sans', system-ui, sans-serif;
+  }
+  .wrap {
+    width: min(1200px, calc(100vw - 24px));
+    margin: 14px auto 24px;
+  }
+  .sheet {
+    background: linear-gradient(180deg, var(--paper) 0%, #f6efe2 100%);
+    border: 1px solid rgba(49, 83, 63, 0.14);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .hero {
+    background: linear-gradient(180deg, #2b5137 0%, #2a4b33 100%);
+    color: #f7f0d8;
+    padding: 26px 28px 30px;
+  }
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 3.4vw, 46px);
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .brand p {
+    margin: 0;
+    color: rgba(247, 240, 216, 0.72);
+    max-width: 72ch;
+    font-size: 14px;
+  }
+  .btn {
+    border: 0;
+    border-radius: 14px;
+    min-height: 44px;
+    padding: 0 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, #f2c156 0%, #d89c2c 100%);
+    color: #2a2011;
+  }
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    color: #f7f0d8;
+  }
+  .content {
+    padding: 24px 28px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--muted);
+  }
+  .empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+    display: block;
+  }
+  .empty-text {
+    font-size: 16px;
+    margin-bottom: 24px;
+  }
+  .section-bar {
+    background: linear-gradient(180deg, #f4f3eb 0%, #ece9de 100%);
+    border-bottom: 1px solid rgba(49,83,63,0.12);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #24382d;
+    font-size: 13px;
+  }
+  .section-bar span:last-child {
+    letter-spacing: 0.08em;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .sheets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+    padding: 24px 28px;
+  }
+  .sheet-card {
+    background: rgba(255,255,255,0.68);
+    border: 1px solid rgba(49,83,63,0.12);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sheet-card:hover {
+    background: rgba(255,255,255,0.88);
+    border-color: rgba(49,83,63,0.24);
+  }
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 8px;
+  }
+  .sheet-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--ink);
+    margin: 0;
+  }
+  .sheet-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .sheet-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .info-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .info-label {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-family: 'DM Mono', monospace;
+    color: #8a9490;
+  }
+  .info-value {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .action-btn {
+    flex: 1;
+    border: 1px solid rgba(49,83,63,0.16);
+    background: rgba(255,255,255,0.6);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    color: var(--accent-2);
+    transition: all 0.2s;
+  }
+  .action-btn:hover {
+    background: rgba(216,156,44,0.1);
+    border-color: var(--accent);
+  }
+  .action-btn.danger {
+    color: #a14e3a;
+  }
+  .action-btn.danger:hover {
+    background: rgba(255,77,109,0.08);
+    border-color: rgba(160,78,58,0.3);
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 28px 20px;
+    color: var(--muted);
+    font-size: 13px;
+    border-top: 1px solid var(--line);
+  }
+  .footer a {
+    color: var(--accent-2);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  @media (max-width: 720px) {
+    .wrap { width: min(100vw - 12px, 100vw); margin: 6px auto 16px; }
+    .sheets-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="sheet">
+      <section class="hero">
+        <div class="hero-top">
+          <div class="brand">
+            <h1>Saved Costing Sheets</h1>
+            <p>View and manage your archived costing sheet drafts. Sheets are saved locally and persist across browser sessions.</p>
+          </div>
+          <a class="btn btn-primary" href="food-costing.html">+ New Sheet</a>
+        </div>
+      </section>
+
+      <div id="saved-sheets-container">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <div class="empty-text">No saved costing sheets yet</div>
+          <p style="margin: 0; color: #9ca39e; font-size: 13px;">Start by creating a new costing sheet and filling in ingredients. Your work is automatically saved as a draft.</p>
+        </div>
+      </div>
+
+      <div class="footer">
+        <div>Sheets are stored in your browser's local storage.</div>
+        <a href="index.html">Return to dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'food-costing-sheet-v1';
+    const ARCHIVE_KEY = 'food-costing-archive';
+
+    function loadArchive() {
+      try {
+        const raw = localStorage.getItem(ARCHIVE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_error) {
+        return [];
+      }
+    }
+
+    function loadCurrentDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return {
+          id: 'current-draft',
+          productName: parsed.productName || 'Untitled',
+          formulaName: parsed.formulaName || '-',
+          clientName: parsed.clientName || '-',
+          ingredientCount: parsed.ingredients?.length || 0,
+          totalCost: 0,
+          savedAt: 'Now (in progress)',
+          isCurrent: true
+        };
+      } catch (_error) {
+        return null;
+      }
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr || dateStr === 'Now (in progress)') return dateStr;
+      const date = new Date(dateStr);
+      return date.toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function calculateTotalCost(ingredients) {
+      return ingredients.reduce((sum, ing) => sum + (ing.netWeight * ing.costPerGram), 0);
+    }
+
+    function render() {
+      const container = document.getElementById('saved-sheets-container');
+      const archive = loadArchive();
+      const currentDraft = loadCurrentDraft();
+      const allSheets = [];
+
+      if (currentDraft) allSheets.push(currentDraft);
+      allSheets.push(...archive);
+
+      if (!allSheets.length) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <div class="empty-text">No saved costing sheets yet</div>
+            <p style="margin: 0; color: #9ca39e; font-size: 13px;">Start by creating a new costing sheet and filling in ingredients. Your work is automatically saved as a draft.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="section-bar">
+          <span>Saved Sheets</span>
+          <span>${allSheets.length} sheet${allSheets.length === 1 ? '' : 's'}</span>
+        </div>
+        <div class="sheets-grid">
+          ${allSheets.map(sheet => `
+            <div class="sheet-card">
+              <div class="sheet-header">
+                <div>
+                  <h3 class="sheet-title">${escapeHtml(sheet.productName)}</h3>
+                  <div class="sheet-meta">${escapeHtml(sheet.formulaName)}</div>
+                </div>
+                ${sheet.isCurrent ? '<span style="background: #2f7a56; color: white; font-size: 10px; padding: 4px 8px; border-radius: 6px; font-family: Syne; font-weight: 600;">DRAFT</span>' : ''}
+              </div>
+              <div class="sheet-info">
+                <div class="info-row">
+                  <span class="info-label">Client</span>
+                  <span class="info-value">${escapeHtml(sheet.clientName)}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Ingredients</span>
+                  <span class="info-value">${sheet.ingredientCount} items</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Total Cost</span>
+                  <span class="info-value">₱${sheet.totalCost?.toFixed(2) || '0.00'}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Saved</span>
+                  <span class="info-value">${formatDate(sheet.savedAt)}</span>
+                </div>
+              </div>
+              <div class="sheet-actions">
+                <button class="action-btn" onclick="openSheet('${escapeHtml(sheet.id)}')">Open</button>
+                ${!sheet.isCurrent ? `<button class="action-btn danger" onclick="deleteSheet('${escapeHtml(sheet.id)}')">Delete</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char]));
+    }
+
+    function openSheet(id) {
+      if (id === 'current-draft') {
+        window.location.href = 'food-costing.html';
+      } else {
+        const archive = loadArchive();
+        const sheet = archive.find(s => s.id === id);
+        if (sheet) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(sheet.data));
+          window.location.href = 'food-costing.html';
+        }
+      }
+    }
+
+    function deleteSheet(id) {
+      if (!confirm('Delete this costing sheet? This cannot be undone.')) return;
+      const archive = loadArchive().filter(s => s.id !== id);
+      localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive));
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
