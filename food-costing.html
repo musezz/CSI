@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Costing</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e0b08;
+    --surface: #17120f;
+    --surface2: #201914;
+    --border: rgba(255, 198, 77, 0.18);
+    --accent: #f7c24d;
+    --text: #f5e7c7;
+    --muted: rgba(245,231,199,0.68);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at top, rgba(247,194,77,0.16), transparent 30%),
+      linear-gradient(180deg, #120d0a 0%, #0d0907 100%);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+  }
+  .card {
+    width: min(760px, calc(100vw - 32px));
+    background: linear-gradient(180deg, var(--surface), var(--surface2));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    line-height: 1.1;
+    color: var(--accent);
+    font-family: Georgia, serif;
+    letter-spacing: 0.4px;
+  }
+  p {
+    margin: 0 0 24px;
+    color: var(--muted);
+    max-width: 56ch;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #241a0d;
+    text-decoration: none;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Food Costing</h1>
+    <p>The Food Costing section is ready to be connected back into the app. For now, this page keeps the new sidebar button functional.</p>
+    <a href="index.html">Back to Index</a>
+  </div>
+</body>
+</html>
