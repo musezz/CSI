@@ -306,6 +306,22 @@
     background: rgba(255,255,255,0.52);
   }
   .panel + .panel { border-left: 1px solid var(--line); }
+  .panel .field label {
+    color: #5c665f;
+  }
+  .panel .field input,
+  .panel .field select,
+  .panel .field textarea {
+    background: #fffdf8;
+    border-color: rgba(49,83,63,0.16);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .panel .field input::placeholder,
+  .panel .field textarea::placeholder,
+  .panel .field select {
+    color: #7a847f;
+  }
   .panel-title {
     font-family: 'Syne', sans-serif;
     text-transform: uppercase;
@@ -441,6 +457,42 @@
     background: var(--accent);
     color: #2a2011;
   }
+  .autocomplete-dropdown {
+    position: absolute;
+    background: white;
+    border: 1px solid rgba(49,83,63,0.16);
+    border-radius: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    min-width: 250px;
+  }
+  .autocomplete-item {
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(49,83,63,0.08);
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .autocomplete-item:hover,
+  .autocomplete-item.selected {
+    background: rgba(49,83,63,0.08);
+  }
+  .autocomplete-item:last-child {
+    border-bottom: none;
+  }
+  .autocomplete-item-label {
+    font-weight: 600;
+    color: #22382e;
+  }
+  .autocomplete-item-meta {
+    font-size: 11px;
+    color: #6d776f;
+    margin-top: 2px;
+  }
+  .table-wrap {
+    position: relative;
+  }
 </style>
 </head>
 <body>
@@ -508,6 +560,8 @@
         <table>
           <thead>
             <tr>
+              <th style="width: 110px">Recovery</th>
+              <th style="width: 130px">SAP Code</th>
               <th style="width: 220px">Ingredients</th>
               <th style="width: 180px">Brand / Supplier</th>
               <th style="width: 120px">Baker's %</th>
@@ -515,7 +569,6 @@
               <th style="width: 120px">Cost / Gr.</th>
               <th style="width: 120px">Cost / Batch</th>
               <th style="width: 110px">Total Cost</th>
-              <th style="width: 110px">Cost / Gram</th>
               <th style="width: 60px"></th>
             </tr>
           </thead>
@@ -629,26 +682,102 @@
 
   <script>
     const STORAGE_KEY = 'food-costing-sheet-v1';
+    const API_INVENTORY_URL = '/api/inventory';
+    let inventoryData = [];
+    let currentAutocompleteIndex = null;
+    let currentAutocompleteField = null;
+
+    async function loadInventory() {
+      try {
+        const response = await fetch(API_INVENTORY_URL);
+        if (!response.ok) throw new Error('Failed to load inventory');
+        inventoryData = await response.json();
+        if (inventoryData.inventory) inventoryData = inventoryData.inventory;
+      } catch (error) {
+        console.warn('Could not load inventory:', error);
+        inventoryData = [];
+      }
+    }
+
+    function findInventoryItems(field, query) {
+      if (!query || !inventoryData.length) return [];
+      const lowerQuery = query.toLowerCase().trim();
+      return inventoryData.filter(item => {
+        if (field === 'sap' && item.sap) return item.sap.toLowerCase().includes(lowerQuery);
+        if (field === 'ingredient' && item.name) return item.name.toLowerCase().includes(lowerQuery);
+        if (field === 'supplier' && item.supplier) return item.supplier.toLowerCase().includes(lowerQuery);
+        return false;
+      }).slice(0, 8);
+    }
+
+    function showAutocompleteDropdown(index, field, matches) {
+      removeAutocompleteDropdown();
+      if (!matches.length) return;
+
+      const tbody = document.getElementById('ingredient-body');
+      const row = tbody.rows[index];
+      if (!row) return;
+
+      const cell = field === 'sapCode' ? row.cells[1] : field === 'ingredient' ? row.cells[2] : field === 'supplier' ? row.cells[3] : null;
+      if (!cell) return;
+
+      const dropdown = document.createElement('div');
+      dropdown.className = 'autocomplete-dropdown';
+      dropdown.id = `autocomplete-dropdown-${index}-${field}`;
+      currentAutocompleteIndex = index;
+      currentAutocompleteField = field;
+
+      dropdown.innerHTML = matches.map((item, idx) => `
+        <div class="autocomplete-item" data-item-index="${idx}">
+          <div class="autocomplete-item-label">${escapeHtml(field === 'sapCode' ? item.sap : field === 'ingredient' ? item.name : item.supplier)}</div>
+          <div class="autocomplete-item-meta">${escapeHtml(field === 'sapCode' || field === 'ingredient' ? `${item.supplier} • ₱${item.cpg?.toFixed(4) || '0.0000'}/g` : `${item.name} • ₱${item.cpg?.toFixed(4) || '0.0000'}/g`)}</div>
+        </div>
+      `).join('');
+
+      cell.appendChild(dropdown);
+      
+      dropdown.querySelectorAll('.autocomplete-item').forEach((item, idx) => {
+        item.addEventListener('click', () => selectInventoryItem(index, matches[idx]));
+      });
+    }
+
+    function removeAutocompleteDropdown() {
+      const existing = document.getElementById(`autocomplete-dropdown-${currentAutocompleteIndex}-${currentAutocompleteField}`);
+      if (existing) existing.remove();
+      currentAutocompleteIndex = null;
+      currentAutocompleteField = null;
+    }
+
+    function selectInventoryItem(index, item) {
+      const row = state.ingredients[index];
+      if (!row) return;
+      row.sapCode = item.sap || '';
+      row.ingredient = item.name || '';
+      row.supplier = item.supplier || '';
+      row.costPerGram = item.cpg || 0;
+      removeAutocompleteDropdown();
+      render();
+    }
 
     function defaultSheet() {
       return {
-        productName: 'STREUSEL-STR',
-        formulaName: 'CSI',
-        clientName: 'REV CAFE',
-        priceUpdate: '2026-03-31',
-        indSw: 5,
-        pcsBatch: 1,
+        productName: '',
+        formulaName: '',
+        clientName: '',
+        priceUpdate: '',
+        indSw: '',
+        pcsBatch: '',
         shape: '',
-        bakingLossPct: 5.26,
-        ingredients: [
-          { ingredient: 'Bread Flour', supplier: 'San Miguel Mills', bakerPct: 100, netWeight: 1.9916, costPerGram: 0.0360 },
-          { ingredient: 'Unsalted Butter', supplier: 'Oleo', bakerPct: 40, netWeight: 0.7966, costPerGram: 0.2000 },
-          { ingredient: 'Golden Brown Sugar', supplier: 'Peotraco Food Inc.', bakerPct: 125, netWeight: 2.4895, costPerGram: 0.0760 }
-        ]
+        bakingLossPct: '',
+        ingredients: []
       };
     }
 
     function loadSheet() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('new')) {
+        localStorage.removeItem(STORAGE_KEY);
+      }
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return defaultSheet();
@@ -733,6 +862,8 @@
     function renderRows() {
       refs.body.innerHTML = state.ingredients.map((row, index) => `
         <tr>
+          <td><input class="cell-input small right" data-field="recovery" data-index="${index}" type="text" value="${row.recovery ?? ''}"></td>
+          <td><input class="cell-input" data-field="sapCode" data-index="${index}" value="${escapeHtml(row.sapCode)}" placeholder="SAP Code"></td>
           <td><input class="cell-input" data-field="ingredient" data-index="${index}" value="${escapeHtml(row.ingredient)}" placeholder="Ingredient"></td>
           <td><input class="cell-input" data-field="supplier" data-index="${index}" value="${escapeHtml(row.supplier)}" placeholder="Supplier"></td>
           <td><input class="cell-input small right" data-field="bakerPct" data-index="${index}" type="number" step="0.0001" value="${row.bakerPct ?? 0}"></td>
@@ -740,7 +871,6 @@
           <td><input class="cell-input small right" data-field="costPerGram" data-index="${index}" type="number" step="0.0001" value="${row.costPerGram ?? 0}"></td>
           <td class="readonly right">${formatDecimal(toNumber(row.netWeight) * toNumber(row.costPerGram))}</td>
           <td class="readonly right">${formatDecimal(toNumber(row.netWeight) * toNumber(row.costPerGram))}</td>
-          <td class="readonly right">${formatDecimal(toNumber(row.costPerGram))}</td>
           <td><button class="remove-btn" type="button" data-remove="${index}" aria-label="Remove ingredient">×</button></td>
         </tr>
       `).join('');
@@ -787,19 +917,19 @@
     function updateIngredient(index, field, value) {
       const row = state.ingredients[index];
       if (!row) return;
-      row[field] = field === 'ingredient' || field === 'supplier' ? value : toNumber(value);
+      row[field] = field === 'ingredient' || field === 'supplier' || field === 'sapCode' ? value : toNumber(value);
       render();
     }
 
     function addIngredient() {
-      state.ingredients.push({ ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
+      state.ingredients.push({ recovery: 0, sapCode: '', ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
       render();
     }
 
     function removeIngredient(index) {
       state.ingredients.splice(index, 1);
       if (!state.ingredients.length) {
-        state.ingredients.push({ ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
+        state.ingredients.push({ recovery: 0, sapCode: '', ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
       }
       render();
     }
@@ -810,6 +940,13 @@
       const field = target.dataset.field;
       if (Number.isFinite(index) && field) {
         updateIngredient(index, field, target.value);
+        // Show autocomplete for SAP Code, Ingredient, and Supplier fields
+        if ((field === 'sapCode' || field === 'ingredient' || field === 'supplier') && target.value.length > 0) {
+          const matches = findInventoryItems(field, target.value);
+          showAutocompleteDropdown(index, field, matches);
+        } else {
+          removeAutocompleteDropdown();
+        }
       }
     });
 
@@ -892,6 +1029,19 @@
       if (e.target.id === 'saveModal') closeSaveModal();
     });
 
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.autocomplete-dropdown') && !e.target.closest('.cell-input')) {
+        removeAutocompleteDropdown();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        removeAutocompleteDropdown();
+      }
+    });
+
+    loadInventory();
     render();
   </script>
 </body>
