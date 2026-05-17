@@ -200,7 +200,7 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 1180px;
+    min-width: 1400px;
   }
   thead th {
     text-align: left;
@@ -217,7 +217,7 @@
     background: rgba(255,255,255,0.68);
     border-bottom: 1px solid var(--line);
     border-right: 1px solid rgba(49, 83, 63, 0.07);
-    padding: 12px 10px;
+    padding: 16px 12px;
     vertical-align: middle;
   }
   tbody tr:nth-child(even) td { background: rgba(248,242,230,0.92); }
@@ -227,8 +227,8 @@
     border: 1px solid rgba(49,83,63,0.16);
     background: #fffdf8;
     border-radius: 10px;
-    min-height: 40px;
-    padding: 0 10px;
+    min-height: 48px;
+    padding: 10px 12px;
     font: inherit;
     color: var(--ink);
     outline: none;
@@ -560,16 +560,18 @@
         <table>
           <thead>
             <tr>
-              <th style="width: 110px">Recovery</th>
-              <th style="width: 130px">SAP Code</th>
-              <th style="width: 220px">Ingredients</th>
-              <th style="width: 180px">Brand / Supplier</th>
-              <th style="width: 120px">Baker's %</th>
-              <th style="width: 120px">Net Weight</th>
-              <th style="width: 120px">Cost / Gr.</th>
-              <th style="width: 120px">Cost / Batch</th>
-              <th style="width: 110px">Total Cost</th>
-              <th style="width: 60px"></th>
+              <th style="width: 100px">Recovery</th>
+              <th style="width: 150px">SAP Code</th>
+              <th style="width: 260px">Ingredients</th>
+              <th style="width: 140px">Raw Ing</th>
+              <th style="width: 110px">CML</th>
+              <th style="width: 200px">Brand / Supplier</th>
+              <th style="width: 130px">Baker's %</th>
+              <th style="width: 130px">Net Weight</th>
+              <th style="width: 130px">Cost / Gr.</th>
+              <th style="width: 140px">Cost / Batch</th>
+              <th style="width: 130px">Total Cost</th>
+              <th style="width: 70px"></th>
             </tr>
           </thead>
           <tbody id="ingredient-body"></tbody>
@@ -587,16 +589,16 @@
           <div class="amount" id="net-weight-display">0.0000</div>
         </div>
         <div class="summary-card">
+          <div class="label">Total Raw Ing</div>
+          <div class="amount" id="total-raw-display">0.0000</div>
+        </div>
+        <div class="summary-card">
           <div class="label">Cost / Batch</div>
           <div class="amount" id="cost-batch-display">0.0000</div>
         </div>
         <div class="summary-card highlight">
           <div class="label">Total Cost (₱)</div>
           <div class="amount" id="total-cost-display">₱0.00</div>
-        </div>
-        <div class="summary-card">
-          <div class="label">Avg Cost / Gram</div>
-          <div class="amount" id="avg-cost-display">0.0000</div>
         </div>
       </div>
 
@@ -606,7 +608,7 @@
           <div class="mini-grid">
             <div class="field">
               <label for="baking-loss-pct">Baking Loss %</label>
-              <input id="baking-loss-pct" type="number" step="0.01" min="0" value="5.26">
+              <input id="baking-loss-pct" type="number" step="0.01" min="0" value="5.26" readonly>
             </div>
             <div class="field">
               <label>Baking Loss (g)</label>
@@ -651,7 +653,7 @@
               <div></div>
             </div>
             <div class="metric-row">
-              <label>Cost / Piece</label>
+              <label>Cost / Gram</label>
               <div class="metric-value" id="cost-piece-display">₱0.0000</div>
               <div></div>
             </div>
@@ -718,7 +720,7 @@
       const row = tbody.rows[index];
       if (!row) return;
 
-      const cell = field === 'sapCode' ? row.cells[1] : field === 'ingredient' ? row.cells[2] : field === 'supplier' ? row.cells[3] : null;
+      const cell = field === 'sapCode' ? row.cells[1] : field === 'ingredient' ? row.cells[2] : field === 'supplier' ? row.cells[5] : null;
       if (!cell) return;
 
       const dropdown = document.createElement('div');
@@ -806,9 +808,9 @@
       ingredientCount: document.getElementById('ingredient-count'),
       totalBakers: document.getElementById('total-bakers-display'),
       netWeight: document.getElementById('net-weight-display'),
+      totalRaw: document.getElementById('total-raw-display'),
       costBatch: document.getElementById('cost-batch-display'),
       totalCost: document.getElementById('total-cost-display'),
-      avgCost: document.getElementById('avg-cost-display'),
       indSwDisplay: document.getElementById('ind-sw-display'),
       pcsDisplay: document.getElementById('pcs-display'),
       shapeDisplay: document.getElementById('shape-display'),
@@ -860,76 +862,157 @@
     }
 
     function renderRows() {
-      refs.body.innerHTML = state.ingredients.map((row, index) => `
+      refs.body.innerHTML = state.ingredients.map((row, index) => {
+        const isAutoCalcRow = index === 1 || index === 2;
+        const bakerPctReadonly = isAutoCalcRow ? 'readonly' : '';
+        const netReadonly = isAutoCalcRow ? 'readonly' : '';
+        const rowTotalCost = toNumber(row.netWeight) * toNumber(row.costPerGram);
+        const rowCostBatch = toNumber(row.recovery) > 0 ? rowTotalCost / toNumber(row.recovery) : 0;
+        return `
         <tr>
           <td><input class="cell-input small right" data-field="recovery" data-index="${index}" type="text" value="${row.recovery ?? ''}"></td>
           <td><input class="cell-input" data-field="sapCode" data-index="${index}" value="${escapeHtml(row.sapCode)}" placeholder="SAP Code"></td>
           <td><input class="cell-input" data-field="ingredient" data-index="${index}" value="${escapeHtml(row.ingredient)}" placeholder="Ingredient"></td>
+          <td><input class="cell-input" data-field="rawIng" data-index="${index}" value="${escapeHtml(row.rawIng)}" placeholder="Raw Ing"></td>
+          <td><input class="cell-input small right" data-field="cml" data-index="${index}" value="${escapeHtml(row.cml)}" placeholder="CML"></td>
           <td><input class="cell-input" data-field="supplier" data-index="${index}" value="${escapeHtml(row.supplier)}" placeholder="Supplier"></td>
-          <td><input class="cell-input small right" data-field="bakerPct" data-index="${index}" type="number" step="0.0001" value="${row.bakerPct ?? 0}"></td>
-          <td><input class="cell-input small right" data-field="netWeight" data-index="${index}" type="number" step="0.0001" value="${row.netWeight ?? 0}"></td>
+          <td><input class="cell-input small right" data-field="bakerPct" data-index="${index}" type="number" step="0.0001" value="${row.bakerPct ?? 0}" ${bakerPctReadonly}></td>
+          <td><input class="cell-input small right" data-field="netWeight" data-index="${index}" type="number" step="0.0001" value="${formatDecimal(row.netWeight ?? 0, 4)}" ${netReadonly}></td>
           <td><input class="cell-input small right" data-field="costPerGram" data-index="${index}" type="number" step="0.0001" value="${row.costPerGram ?? 0}"></td>
-          <td class="readonly right">${formatDecimal(toNumber(row.netWeight) * toNumber(row.costPerGram))}</td>
-          <td class="readonly right">${formatDecimal(toNumber(row.netWeight) * toNumber(row.costPerGram))}</td>
+          <td class="readonly right">${formatDecimal(rowCostBatch, 4)}</td>
+          <td class="readonly right">${formatDecimal(rowTotalCost, 4)}</td>
           <td><button class="remove-btn" type="button" data-remove="${index}" aria-label="Remove ingredient">×</button></td>
         </tr>
-      `).join('');
+      `;
+      }).join('');
       refs.ingredientCount.textContent = `${state.ingredients.length} item${state.ingredients.length === 1 ? '' : 's'}`;
     }
 
+    function calculateBakersPercentage() {
+      // Auto-calculate Baker's % for rows 2 and 3 based on Raw Ing values
+      const baseRawIng = toNumber(state.ingredients[0]?.rawIng || 0);
+      
+      // Row 2 (index 1): (Raw Ing row 2 / Raw Ing row 1) * 100
+      if (state.ingredients[1]) {
+        const row2RawIng = toNumber(state.ingredients[1].rawIng || 0);
+        state.ingredients[1].bakerPct = baseRawIng > 0 ? (row2RawIng / baseRawIng) * 100 : 0;
+      }
+      
+      // Row 3 (index 2): (100 / Raw Ing row 2) * 100
+      if (state.ingredients[2]) {
+        const row2RawIng = toNumber(state.ingredients[1]?.rawIng || 0);
+        state.ingredients[2].bakerPct = row2RawIng > 0 ? (100 / row2RawIng) * 100 : 0;
+      }
+    }
+
     function calculate() {
+      calculateBakersPercentage();
+
+      // Total Raw Ing
+      const totalRaw = state.ingredients.reduce((sum, row) => sum + toNumber(row.rawIng), 0);
+      refs.totalRaw.textContent = formatDecimal(totalRaw, 4);
+
+      // Compute CML for row 2: CML_row2 = CML_row1 / totalRaw
+      const cml1 = toNumber(state.ingredients[0]?.cml || 0);
+      if (state.ingredients[1]) {
+        state.ingredients[1].cml = totalRaw > 0 ? cml1 / totalRaw : 0;
+      }
+
+      // Compute CML for row 3: CML_row3 = 100 - (100 × CML_row2)
+      const cml2 = toNumber(state.ingredients[1]?.cml || 0);
+      const cml3 = 100 - (100 * cml2);
+      if (state.ingredients[2]) {
+        state.ingredients[2].cml = cml3;
+      }
+      // Baking Loss % = CML_row3
+      state.bakingLossPct = cml3;
+
+      // NDW = indSw ÷ CML_row2
+      const ndw = toNumber(state.ingredients[1]?.cml) > 0 ? toNumber(state.indSw) / toNumber(state.ingredients[1].cml) : 0;
+
+      // Total Bakers (after auto baker pct compute)
       const totalBakers = state.ingredients.reduce((sum, row) => sum + toNumber(row.bakerPct), 0);
+
+      // FF as before
+      const ff = totalBakers > 0 ? (100 / totalBakers) * 100 : 0;
+
+      // Set first row net weight from FF and NDW
+      if (state.ingredients[0]) {
+        state.ingredients[0].netWeight = (ff * ndw) / 100;
+      }
+
+      // Row 2 net weight = row1.netWeight * row2.bakerPct
+      if (state.ingredients[1]) {
+        state.ingredients[1].netWeight = (toNumber(state.ingredients[0]?.netWeight) * toNumber(state.ingredients[1].bakerPct)) / 100;
+      }
+
+      // Row 3 net weight = row1.netWeight * row3.bakerPct
+      if (state.ingredients[2]) {
+        state.ingredients[2].netWeight = (toNumber(state.ingredients[0]?.netWeight) * toNumber(state.ingredients[2].bakerPct)) / 100;
+      }
+
       const totalNetWeight = state.ingredients.reduce((sum, row) => sum + toNumber(row.netWeight), 0);
       const totalCost = state.ingredients.reduce((sum, row) => sum + (toNumber(row.netWeight) * toNumber(row.costPerGram)), 0);
+      const totalCostBatch = state.ingredients.reduce((sum, row) => {
+        const rowTotalCost = toNumber(row.netWeight) * toNumber(row.costPerGram);
+        return sum + (toNumber(row.recovery) > 0 ? rowTotalCost / toNumber(row.recovery) : 0);
+      }, 0);
       const avgCost = totalNetWeight > 0 ? totalCost / totalNetWeight : 0;
       const lossPct = toNumber(state.bakingLossPct);
       const lossAmount = totalNetWeight * (lossPct / 100);
       const bakedWeight = Math.max(totalNetWeight - lossAmount, 0);
       const bakedCostG = bakedWeight > 0 ? totalCost / bakedWeight : 0;
-      const ff = totalBakers > 0 ? (100 / totalBakers) * 100 : 0;
-      const costPiece = toNumber(state.pcsBatch) > 0 ? totalCost / toNumber(state.pcsBatch) : 0;
+      // Total DW = indSw * pcsBatch
+      const totalDW = toNumber(state.indSw) * toNumber(state.pcsBatch);
+      const costPerGram = totalDW > 0 ? totalCostBatch / totalDW : 0;
 
       refs.totalBakers.textContent = formatDecimal(totalBakers, 2);
       refs.netWeight.textContent = formatDecimal(totalNetWeight, 4);
-      refs.costBatch.textContent = formatDecimal(totalCost, 4);
+      refs.costBatch.textContent = formatDecimal(totalCostBatch, 4);
       refs.totalCost.textContent = formatPeso(totalCost, 2);
-      refs.avgCost.textContent = formatDecimal(avgCost, 4);
-      refs.totalDwDisplay.textContent = formatDecimal(totalNetWeight, 4);
+      refs.totalDwDisplay.textContent = formatDecimal(totalDW, 4);
       refs.lossG.value = formatDecimal(-lossAmount, 4);
       refs.bakedWeight.value = formatDecimal(bakedWeight, 4);
       refs.bakedCostBatch.value = formatPeso(totalCost, 4);
       refs.bakedCostG.value = `${formatPeso(bakedCostG, 6)}/g`;
       refs.ff.value = formatDecimal(ff, 4);
-      refs.ndw.textContent = formatDecimal(totalNetWeight, 4);
-      refs.costPiece.textContent = formatPeso(costPiece, 4);
+      refs.ndw.textContent = formatDecimal(ndw, 4);
+      refs.costPiece.textContent = formatPeso(costPerGram, 4);
       refs.indSwDisplay.textContent = String(toNumber(state.indSw));
       refs.pcsDisplay.textContent = String(toNumber(state.pcsBatch));
       refs.shapeDisplay.textContent = state.shape || '-';
+      refs.bakingLossPct.value = formatDecimal(state.bakingLossPct, 2);
     }
 
     function render() {
       syncMetaInputs();
       renderRows();
       calculate();
+      // re-render rows so computed values (CML, Baker's %, Net Weight) appear in inputs
+      renderRows();
       saveSheet();
     }
 
     function updateIngredient(index, field, value) {
       const row = state.ingredients[index];
       if (!row) return;
-      row[field] = field === 'ingredient' || field === 'supplier' || field === 'sapCode' ? value : toNumber(value);
+      row[field] = field === 'ingredient' || field === 'supplier' || field === 'sapCode' || field === 'rawIng' || field === 'cml' ? value : toNumber(value);
+      // Don't allow manual edit of bakerPct or netWeight for rows 2 and 3
+      if ((index === 1 || index === 2) && (field === 'bakerPct' || field === 'netWeight')) {
+        return;
+      }
       render();
     }
 
     function addIngredient() {
-      state.ingredients.push({ recovery: 0, sapCode: '', ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
+      state.ingredients.push({ recovery: 0, sapCode: '', ingredient: '', rawIng: '', cml: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
       render();
     }
 
     function removeIngredient(index) {
       state.ingredients.splice(index, 1);
       if (!state.ingredients.length) {
-        state.ingredients.push({ recovery: 0, sapCode: '', ingredient: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
+        state.ingredients.push({ recovery: 0, sapCode: '', ingredient: '', rawIng: '', cml: '', supplier: '', bakerPct: 0, netWeight: 0, costPerGram: 0 });
       }
       render();
     }
@@ -970,8 +1053,7 @@
       ['clientName', refs.clientName],
       ['priceUpdate', refs.priceUpdate],
       ['indSw', refs.indSw],
-      ['pcsBatch', refs.pcsBatch],
-      ['bakingLossPct', refs.bakingLossPct]
+      ['pcsBatch', refs.pcsBatch]
     ].forEach(([key, input]) => {
       input.addEventListener('input', () => {
         state[key] = input.type === 'number' ? toNumber(input.value) : input.value;
