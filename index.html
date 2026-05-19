@@ -7,21 +7,29 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #0a0c0f;
-    --surface: #111318;
-    --surface2: #181c23;
-    --border: #1f2530;
-    --accent: #00e5a0;
-    --accent2: #ff6b35;
-    --accent3: #4d9fff;
-    --warn: #f5c542;
-    --text: #e8eaf0;
-    --text-muted: #5a6175;
-    --text-dim: #8a93a8;
-    --green: #00e5a0;
-    --red: #ff4d6d;
-    --blue: #4d9fff;
-    --orange: #ff6b35;
+    /* Palette from provided image */
+    --brunswick: #2B4F37; /* Brunswick Green */
+    --russian:  #638D6F; /* Russian Green */
+    --jet:      #B3D2BA; /* Jet Stream */
+    --dust:     #DDD1BF; /* Dust Storm */
+    --smokey:   #78270D; /* Smokey Topaz */
+
+    /* Theme mappings — darker / inverted variant */
+    --bg: var(--brunswick);
+    --surface: #122a1f;
+    --surface2: #1b3b31;
+    --border: rgba(221,209,191,0.08); /* subtle light border using dust */
+    --accent: var(--dust); /* light accent for contrast */
+    --accent2: var(--smokey);
+    --accent3: var(--jet);
+    --warn: var(--dust);
+    --text: var(--dust); /* light text on dark background */
+    --text-muted: #B3D2BA;
+    --text-dim: #8FA894;
+    --green: var(--russian);
+    --red: var(--smokey);
+    --blue: var(--jet);
+    --orange: #B07A5C;
     --radius: 10px;
     --radius-lg: 16px;
   }
@@ -77,8 +85,8 @@
     font-family: 'DM Mono', monospace;
     font-size: 11px;
     color: var(--accent);
-    background: rgba(0,229,160,0.08);
-    border: 1px solid rgba(0,229,160,0.2);
+    background: rgba(43,79,55,0.08);
+    border: 1px solid rgba(43,79,55,0.2);
     border-radius: 20px;
     padding: 4px 10px;
   }
@@ -106,20 +114,20 @@
 
   .sync-badge.ok {
     color: var(--green);
-    background: rgba(0,229,160,0.08);
-    border-color: rgba(0,229,160,0.18);
+    background: rgba(43,79,55,0.08);
+    border-color: rgba(43,79,55,0.18);
   }
 
   .sync-badge.warn {
     color: var(--warn);
-    background: rgba(245,197,66,0.08);
-    border-color: rgba(245,197,66,0.18);
+    background: rgba(120,39,13,0.08);
+    border-color: rgba(120,39,13,0.18);
   }
 
   .sync-badge.error {
     color: var(--red);
-    background: rgba(255,77,109,0.08);
-    border-color: rgba(255,77,109,0.18);
+    background: rgba(120,39,13,0.08);
+    border-color: rgba(120,39,13,0.18);
   }
 
   .sync-badge.pending {
@@ -272,7 +280,7 @@
   }
 
   .nav-btn:hover { background: var(--surface2); color: var(--text); }
-  .nav-btn.active { background: rgba(0,229,160,0.1); color: var(--accent); }
+  .nav-btn.active { background: rgba(43,79,55,0.1); color: var(--accent); }
 
   .nav-btn .icon { font-size: 16px; width: 20px; text-align: center; }
 
@@ -322,10 +330,10 @@
   }
 
   .btn-primary { background: var(--accent); color: #000; }
-  .btn-primary:hover { background: #00c88c; }
+  .btn-primary:hover { background: #23422e; }
   .btn-ghost { background: transparent; color: var(--text-dim); border: 1px solid var(--border); }
   .btn-ghost:hover { background: var(--surface2); color: var(--text); }
-  .btn-danger { background: rgba(255,77,109,0.15); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
+  .btn-danger { background: rgba(120,39,13,0.15); color: var(--red); border: 1px solid rgba(120,39,13,0.2); }
   .btn-sm { padding: 5px 12px; font-size: 12px; }
 
   /* STATS GRID */
@@ -456,14 +464,14 @@
     white-space: nowrap;
   }
 
-  .badge-in { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
-  .badge-out { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
-  .badge-sample { background: rgba(77,159,255,0.1); color: var(--blue); border: 1px solid rgba(77,159,255,0.2); }
-  .badge-test { background: rgba(245,197,66,0.1); color: var(--warn); border: 1px solid rgba(245,197,66,0.2); }
-  .badge-approved { background: rgba(0,229,160,0.1); color: var(--green); border: 1px solid rgba(0,229,160,0.2); }
-  .badge-rejected { background: rgba(255,77,109,0.1); color: var(--red); border: 1px solid rgba(255,77,109,0.2); }
-  .badge-pending { background: rgba(245,197,66,0.1); color: var(--warn); border: 1px solid rgba(245,197,66,0.2); }
-  .badge-processing { background: rgba(255,107,53,0.1); color: var(--orange); border: 1px solid rgba(255,107,53,0.2); }
+  .badge-in { background: rgba(43,79,55,0.1); color: var(--green); border: 1px solid rgba(43,79,55,0.2); }
+  .badge-out { background: rgba(120,39,13,0.1); color: var(--red); border: 1px solid rgba(120,39,13,0.2); }
+  .badge-sample { background: rgba(179,210,186,0.1); color: var(--blue); border: 1px solid rgba(179,210,186,0.2); }
+  .badge-test { background: rgba(120,39,13,0.1); color: var(--warn); border: 1px solid rgba(120,39,13,0.2); }
+  .badge-approved { background: rgba(43,79,55,0.1); color: var(--green); border: 1px solid rgba(43,79,55,0.2); }
+  .badge-rejected { background: rgba(120,39,13,0.1); color: var(--red); border: 1px solid rgba(120,39,13,0.2); }
+  .badge-pending { background: rgba(120,39,13,0.1); color: var(--warn); border: 1px solid rgba(120,39,13,0.2); }
+  .badge-processing { background: rgba(120,39,13,0.1); color: var(--orange); border: 1px solid rgba(120,39,13,0.2); }
 
   /* MODAL */
   .modal-overlay {
@@ -746,7 +754,7 @@
     transition: border-color 0.15s;
   }
 
-  .handler-card:hover { border-color: rgba(0,229,160,0.3); }
+  .handler-card:hover { border-color: rgba(43,79,55,0.3); }
 
   .handler-avatar {
     width: 44px; height: 44px;
@@ -768,7 +776,7 @@
     font: inherit;
     padding: 0;
     text-decoration: underline;
-    text-decoration-color: rgba(0,229,160,0.35);
+    text-decoration-color: rgba(43,79,55,0.35);
     text-underline-offset: 3px;
   }
 
@@ -813,9 +821,9 @@
     to { opacity: 1; transform: translateX(0); }
   }
 
-  .toast.success { border-color: rgba(0,229,160,0.3); }
+  .toast.success { border-color: rgba(43,79,55,0.3); }
   .toast.success .toast-icon { color: var(--green); }
-  .toast.error { border-color: rgba(255,77,109,0.3); }
+  .toast.error { border-color: rgba(120,39,13,0.3); }
   .toast.error .toast-icon { color: var(--red); }
 
   /* SCROLLBAR */
